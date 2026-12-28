@@ -1,0 +1,78 @@
+# Regulatory caps on policy waiting periods. Schema and verification process: README.md here.
+#
+# NOT VERIFIED. These values are candidates taken from the project document and general
+# knowledge of the IRDAI Master Circular on Health Insurance Business (29 May 2024). They
+# must be checked against the official text before being marked verified. Until then the
+# engine never uses them for a confident result (it reports an open condition instead).
+
+version: "2026.12.11-1"
+
+rules:
+  - id: WAITING_PERIOD_PRE_EXISTING_DISEASE_MAX
+    name: Maximum waiting period for pre-existing diseases
+    group: WAITING_PERIOD
+    value: 36
+    unit: MONTHS
+    source:
+      document: IRDAI Master Circular on Health Insurance Business, 29 May 2024
+      clause: "TODO(verify): clause number for the pre-existing disease waiting period limit"
+      url: null
+    effective_date: 2024-05-29
+    verified: false
+    verification: null
+    applicability:
+      stages: [PRE_CLAIM, POST_CLAIM]
+      policy_periods_starting_on_or_after: 2024-05-29
+      conditions: >-
+        Caps the pre-existing disease waiting period stated in an Indian health insurance
+        policy. Counted from the start of continuous cover. TODO(verify): whether the cap
+        applies to policies issued before the circular only at renewal, and from which date.
+    notes: >-
+      TODO(verify): confirm the 36-month value, the clause number, the effective date and
+      the transition rule for existing policies against the official IRDAI text.
+
+  - id: WAITING_PERIOD_SPECIFIC_ILLNESS_MAX
+    name: Maximum waiting period for specified diseases or procedures
+    group: WAITING_PERIOD
+    value: 36
+    unit: MONTHS
+    source:
+      document: IRDAI Master Circular on Health Insurance Business, 29 May 2024
+      clause: "TODO(verify): clause number for the specified disease/procedure waiting period limit"
+      url: null
+    effective_date: 2024-05-29
+    verified: false
+    verification: null
+    applicability:
+      stages: [PRE_CLAIM, POST_CLAIM]
+      policy_periods_starting_on_or_after: 2024-05-29
+      conditions: >-
+        Caps the waiting period the policy states for its listed specific illnesses or
+        procedures (for example cataract or joint replacement). Counted from the start of
+        continuous cover. TODO(verify): transition rule for existing policies.
+    notes: >-
+      TODO(verify): confirm the 36-month value, the clause number and the effective date.
+
+  - id: WAITING_PERIOD_INITIAL_MAX
+    name: Maximum initial waiting period
+    group: WAITING_PERIOD
+    value: 30
+    unit: DAYS
+    source:
+      document: IRDAI Master Circular on Health Insurance Business, 29 May 2024
+      clause: "TODO(verify): clause number, or the standard exclusions guideline it comes from"
+      url: null
+    effective_date: 2024-05-29
+    verified: false
+    verification: null
+    applicability:
+      stages: [PRE_CLAIM, POST_CLAIM]
+      policy_periods_starting_on_or_after: 2024-05-29
+      conditions: >-
+        Caps the initial waiting period from the first policy start date. Accident claims are
+        normally outside the initial waiting period; whether it applies to a claim is decided
+        from the policy wording. TODO(verify): whether 30 days is a regulatory maximum or only
+        the standard exclusion wording.
+    notes: >-
+      TODO(verify): 30 days is the commonly used standard initial waiting period; confirm
+      whether the regulation sets it as a maximum, and cite the exact clause.

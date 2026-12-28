@@ -1,0 +1,203 @@
+# Analysis content: what to read, what to search for, and what guidance to show.
+# Loaded and validated at start-up (backend/app/infrastructure/config/yaml_analysis_config.py).
+# No regulatory values here; those live in config/rules/*.yaml.
+#
+# Guidance texts are a first draft: TODO(review) - have them reviewed before real use.
+# Guidance rules (alerts, missing_evidence, next_steps) apply when EVERY condition under `when`
+# holds; with no `when`, they always apply. To express "A or B", repeat the item with the same
+# code and text under a second `when`.
+
+version: "2026.12.28-2"
+
+extraction:
+  # Policy schedule details are read from the first pages of the policy.
+  schedule_max_pages: 2
+  schedule_fields: [POLICY_NUMBER, POLICYHOLDER_NAME, PATIENT_NAME, POLICY_START_DATE, POLICY_END_DATE]
+  schedule_terms: [CONTINUOUS_COVER_SINCE, SUM_INSURED]
+  fields_by_document_type:
+    HOSPITAL_BILL: [PATIENT_NAME, POLICY_NUMBER, HOSPITAL_NAME, ADMISSION_DATE, DISCHARGE_DATE, LENGTH_OF_STAY_DAYS, TOTAL_AMOUNT]
+    DISCHARGE_SUMMARY: [PATIENT_NAME, HOSPITAL_NAME, ADMISSION_DATE, DISCHARGE_DATE, LENGTH_OF_STAY_DAYS, DIAGNOSIS, TREATMENT]
+    CLAIM_FORM: [PATIENT_NAME, POLICYHOLDER_NAME, POLICY_NUMBER, HOSPITAL_NAME, ADMISSION_DATE, DISCHARGE_DATE, DIAGNOSIS, TOTAL_AMOUNT]
+    ID_PROOF: [PATIENT_NAME]
+    REJECTION_LETTER: [PATIENT_NAME, POLICY_NUMBER]
+    OTHER: []
+  # Policy terms read from the clauses found for each topic.
+  terms_by_topic:
+    WAITING_PERIODS: [INITIAL_WAITING_PERIOD, PRE_EXISTING_DISEASE_WAITING_PERIOD]
+    SPECIFIC_ILLNESS: [SPECIFIC_ILLNESS_WAITING_PERIOD]
+    ROOM_RENT: [ROOM_RENT_LIMIT_PER_DAY]
+    CO_PAYMENT_SUB_LIMIT: [CO_PAYMENT_PERCENT, SUB_LIMIT]
+  # Terms counted only if the clause they are read from names the treatment (a sub-limit for another
+  # treatment must not reduce this claim).
+  terms_naming_treatment: [SUB_LIMIT]
+  # Papers that can say how the patient was hurt, read in this order when a claim was rejected for a
+  # waiting period.
+  accident_papers: [DISCHARGE_SUMMARY, CLAIM_FORM, OTHER]
+
+retrieval:
+  # Search text per topic; {treatment} is replaced with the treatment being analysed.
+  queries:
+    WAITING_PERIODS: "initial waiting period, pre-existing disease waiting period, continuous cover"
+    SPECIFIC_ILLNESS: "specific illness waiting period, list of treatments: {treatment}"
+    EXCLUSIONS: "exclusions, we will not pay for: {treatment}"
+    ROOM_RENT: "room rent limit per day, proportionate deduction of associated expenses"
+    CO_PAYMENT_SUB_LIMIT: "co-payment percentage, sub-limit for {treatment}"
+    MORATORIUM: "moratorium period, continuous coverage, claim not contestable for non-disclosure or misrepresentation, fraud"
+
+# Yes/no questions put to a clause by the verifier. The answer counts only with an exact quote.
+questions:
+  SPECIFIC_ILLNESS_LISTED:
+    topic: SPECIFIC_ILLNESS
+    statement: "The policy applies a specific illness waiting period to {treatment}."
+  ACCIDENT_EXEMPT_FROM_INITIAL_WAITING:
+    topic: WAITING_PERIODS
+    statement: "The initial waiting period does not apply to treatment needed because of an accident."
+  ACCIDENT_EXEMPT_FROM_SPECIFIC_ILLNESS_WAITING:
+    topic: SPECIFIC_ILLNESS
+    statement: "The specific illness waiting period does not apply to treatment needed because of an accident."
+  TREATMENT_EXCLUDED:
+    topic: EXCLUSIONS
+    statement: "The policy excludes {treatment} from cover."
+  MORATORIUM_CLAUSE:
+    topic: MORATORIUM
+    statement: "After a period of continuous coverage, the insurer cannot contest a claim for non-disclosure or misrepresentation, except in case of fraud."
+  PROPORTIONATE_DEDUCTION_CLAUSE:
+    topic: ROOM_RENT
+    statement: "If the room rent is higher than the policy limit, other hospital charges are reduced in the same proportion."
+  # Asks which rule the insurer means, not whether the insurer is right (the rules engine decides
+  # that). A policy never says that a claim was rejected wrongly, so asking for more finds nothing.
+  CLAUSE_SUPPORTS_STATEMENT:
+    topic: null
+    statement: "The evidence contains the policy rule that the insurer refers to in the words below. This is only about which rule is meant, not about whether the rule fits this claim or whether the insurer is right. Quote that rule. The insurer's words: {statement}"
+  ACCIDENT_IN_CLAIM_PAPERS:
+    topic: null
+    statement: "The treatment in this claim was needed because of an accident. An earlier accident that this treatment was not for does not count."
+
+# An explanation covers one check. What happens to the claim depends on the other checks and on the
+# insurer, so an explanation with one of these is not shown (the finding still is).
+explanations:
+  never_say:
+    - claim will be paid
+    - claim can be paid
+    - claim should be paid
+    - claim must be paid
+    - claim will be payable
+    - claim is payable
+    - claim will be approved
+    - claim can be approved
+    - claim should be approved
+    - claim will be accepted
+    - claim will be rejected
+    - claim is covered
+    - treatment is covered
+    - you are covered
+    - guaranteed
+    - rules engine
+
+# Documents each flow needs. document_type links an item to an upload, so the checklist can show
+# whether it was provided; items without one are reminders.
+documents:
+  PRE_CLAIM:
+    - {code: CLAIM_FORM, text: "Claim form, filled in and signed", document_type: CLAIM_FORM}
+    - {code: DOCTOR_ADVICE, text: "Doctor's advice or prescription for the treatment", document_type: null}
+    - {code: ID_PROOF, text: "Photo identity proof of the patient", document_type: ID_PROOF}
+    - {code: ESTIMATE, text: "Hospital's cost estimate for the planned treatment", document_type: HOSPITAL_BILL}
+  POST_CLAIM:
+    - {code: REJECTION_LETTER, text: "The insurer's rejection letter", document_type: REJECTION_LETTER}
+    - {code: DISCHARGE_SUMMARY, text: "Discharge summary", document_type: DISCHARGE_SUMMARY}
+    - {code: FINAL_BILL, text: "Final hospital bill with itemised charges", document_type: HOSPITAL_BILL}
+    - {code: CLAIM_FORM, text: "Claim form as submitted", document_type: CLAIM_FORM}
+
+# Section 8.10 alerts. (The "do not delay urgent treatment" notice is a fixed banner in the app.)
+alerts:
+  - code: WAITING_PERIOD_NOT_COMPLETE
+    text: "A waiting period may not be complete on the treatment date."
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [WAITING_PERIOD_NOT_COMPLETE]}
+  - code: DOCUMENTS_MISSING
+    text: "Some documents the insurer usually asks for were not provided."
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {missing_documents: true}
+  - code: LIKELY_DEDUCTION
+    text: "Part of the amount may not be paid; see the deductions below."
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {has_deduction: true}
+  - code: GRIEVANCE_TIME_LIMIT
+    text: "Grievances and Insurance Ombudsman complaints have time limits; check them with your insurer before they pass."
+    stages: [POST_CLAIM]
+
+missing_evidence:
+  - code: CONTINUOUS_COVER_PROOF
+    text: "Earlier policy schedules or renewal certificates showing continuous cover"
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [CONTINUOUS_COVER_START_MISSING, WAITING_PERIOD_DEPENDS_ON_COVERAGE_BREAK]}
+  - code: CONTINUOUS_COVER_PROOF
+    text: "Earlier policy schedules or renewal certificates showing continuous cover"
+    stages: [POST_CLAIM]
+    when: {unverified_bases: [WAITING_PERIOD, PRE_EXISTING_DISEASE]}
+  - code: POLICY_SCHEDULE
+    text: "The policy schedule page showing the policy period"
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [POLICY_PERIOD_MISSING]}
+  - code: TREATMENT_DATE_PROOF
+    text: "Doctor's advice or admission record showing the treatment date"
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [TREATMENT_DATE_MISSING]}
+  - code: FINAL_BILL_AMOUNT
+    text: "Hospital bill or estimate showing the total amount"
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [CLAIM_AMOUNT_MISSING]}
+  - code: ROOM_RENT_DETAILS
+    text: "Room category and daily room rent from the hospital"
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [ROOM_RENT_DETAILS_MISSING]}
+  - code: MEDICAL_HISTORY
+    text: "Medical records showing when the condition was first diagnosed"
+    stages: [POST_CLAIM]
+    when: {unverified_bases: [PRE_EXISTING_DISEASE, NON_DISCLOSURE]}
+  - code: CORRECTED_DOCUMENTS
+    text: "Corrected documents where names, dates or amounts differ"
+    stages: [PRE_CLAIM, POST_CLAIM]
+    when: {reasons: [VALUES_CONFLICT, STAY_LENGTH_DISAGREES_WITH_DATES, DATE_OUTSIDE_POLICY_PERIOD]}
+
+next_steps:
+  - code: KEEP_DOCUMENTS_READY
+    text: "Keep the documents in the checklist ready and inform your insurer or TPA before a planned admission."
+    stages: [PRE_CLAIM]
+    when: {results: [LIKELY, UNCERTAIN]}
+  - code: RESOLVE_OPEN_POINTS
+    text: "Ask your insurer or TPA about the open points listed above before admission."
+    stages: [PRE_CLAIM]
+    when: {results: [UNCERTAIN]}
+  - code: ASK_HOW_CLAUSE_APPLIES
+    text: "Ask your insurer in writing how the clause listed above applies to your treatment."
+    stages: [PRE_CLAIM]
+    when: {results: [UNLIKELY]}
+  - code: ADD_MISSING_DETAILS
+    text: "Add the missing details listed above and run the analysis again."
+    stages: [PRE_CLAIM]
+    when: {results: [CANNOT_ESTIMATE]}
+  - code: SEND_SUPPORTING_DOCUMENTS
+    text: "Send the supporting documents to the insurer."
+    stages: [POST_CLAIM]
+    when: {results: [GROUNDS_TO_CHALLENGE]}
+  - code: RAISE_WRITTEN_GRIEVANCE
+    text: "Raise a written grievance with the insurer's grievance cell (a draft is below)."
+    stages: [POST_CLAIM]
+    when: {results: [GROUNDS_TO_CHALLENGE]}
+  - code: OMBUDSMAN_IF_UNRESOLVED
+    text: "If the grievance is not resolved, you may approach the Insurance Ombudsman; check the time limits first."
+    stages: [POST_CLAIM]
+    when: {results: [GROUNDS_TO_CHALLENGE]}
+  - code: ASK_FOR_WRITTEN_REASONS
+    text: "You may still ask the insurer to explain the decision in writing."
+    stages: [POST_CLAIM]
+    when: {results: [APPEARS_JUSTIFIED]}
+  - code: COLLECT_MISSING_EVIDENCE
+    text: "Collect the missing evidence listed above and run the analysis again."
+    stages: [POST_CLAIM]
+    when: {results: [CANNOT_ASSESS]}
+  - code: ASK_FOR_CLAUSE
+    text: "Ask the insurer for the exact clause and full reasons in writing."
+    stages: [POST_CLAIM]
+    when: {results: [CANNOT_ASSESS]}

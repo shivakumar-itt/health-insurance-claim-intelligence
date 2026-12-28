@@ -1,0 +1,533 @@
+# Insurance plans shown on the website, and the insurers' free documents they are read from.
+# Checked at start-up (backend/app/infrastructure/config/yaml_plan_config.py).
+#
+# To add a plan: add an entry with links to the insurer's own PDF files, then run
+#   ./tasks.ps1 plans-refresh <plan id>     (reads the documents into a draft)
+#   ./tasks.ps1 plans-review <plan id>      (shows the draft)
+#   ./tasks.ps1 plans-approve <plan id> -StillSold
+#
+# Only free, public documents from an insurer's own site. No comparison sites. A site that refuses
+# automatic downloads is left out (ICICI Lombard, checked 2026-12-24).
+#
+# read_details: the AI reads cover, waiting periods, exclusions and joining rules from this file.
+# price_tables: read by code. "start_after" is the heading line just above the table. Where the
+# file's text has titles out of order, add "table_on_page": tables are counted from the top of the
+# first page that has the "start_after" text. Where one table holds several products, "columns" is
+# the first and last column to read. Where the file's text runs down the columns (all the ages, then
+# each cover amount with its prices), use "text_down_columns: true". gst_included: null means that the document does not say. The card's example price is from the first table.
+
+version: "2026.12.27-4"
+
+# Downloads, including redirects, may only go to these sites.
+allowed_hosts:
+  - cms.careinsurance.com
+  - customer-portal-assets.hdfcergo.com
+  - www.newindia.co.in
+  - content.sbigeneral.in
+  - transactions.nivabupa.com
+  - cdn.starhealth.in
+  - d28c6jni2fmamz.cloudfront.net  # file server used by starhealth.in/downloads
+  - www.bajajgeneralinsurance.com
+  - www.tataaig.com
+  - nationalinsurance.nic.co.in
+  - www.cholainsurance.com
+  - www.godigit.com
+  - www.universalsompo.com
+  - www.royalsundaram.in
+  - assets.generalicentralinsurance.com
+  - acko-cms.ackoassets.com  # file server used by acko.com
+  - www.galaxyhealth.com
+  - www.adityabirlacapital.com
+  - www.adityabirlahealthinsurance.com  # adityabirlacapital.com sends downloads here
+
+plans:
+  - id: care-supreme
+    insurer: Care Health Insurance
+    name: Care Supreme
+    documents:
+      - key: prospectus
+        title: Prospectus
+        url: https://cms.careinsurance.com/cms/public/uploads/download_center/care-supreme---prospectus-cum-sales-literature.pdf
+        read_details: true
+
+  - id: hdfc-ergo-optima-secure
+    insurer: HDFC ERGO
+    name: "my: Optima Secure"
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://customer-portal-assets.hdfcergo.com/documents/CIS_Website_myOptimaSecure-751325733632.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus with rate chart
+        url: https://customer-portal-assets.hdfcergo.com/documents/Prospectus_myOptimaSecure-81493430264.pdf
+        read_details: false
+    price_tables:
+      # The chart does not say whether GST is included. The prospectus's example "excl. GST" (page 55,
+      # age 38, cover 10 lakh, Tier 1: 21,758) is exactly the chart's price, so it is not.
+      - document: prospectus
+        label: "Rest of India (Tier 6)"
+        applies_to: One person, Optima Secure variant, paid yearly
+        gst_included: false
+        start_after: "Optima Secure - Optima Secure Gross Premium - Tier 6"
+      - document: prospectus
+        label: "Delhi, Surat, Gurugram, Faridabad, Ghaziabad, Greater Noida (Tier 1)"
+        applies_to: One person, Optima Secure variant, paid yearly
+        gst_included: false
+        start_after: "Optima Secure - Optima Secure Gross Premium - Tier 1"
+      - document: prospectus
+        label: "Mumbai, Thane, Navi Mumbai, Ahmedabad, Vadodara (Tier 2)"
+        applies_to: One person, Optima Secure variant, paid yearly
+        gst_included: false
+        start_after: "Optima Secure - Optima Secure Gross Premium - Tier 2"
+      - document: prospectus
+        label: "Nashik, rest of NCR, Amritsar, Ahmednagar, Mathura, Aligarh (Tier 3)"
+        applies_to: One person, Optima Secure variant, paid yearly
+        gst_included: false
+        start_after: "Optima Secure - Optima Secure Gross Premium - Tier 3"
+      - document: prospectus
+        label: "Kolkata, rest of Gujarat, Telangana, Agra, Ludhiana, Beed, Jalgaon, Indore, Gwalior (Tier 4)"
+        applies_to: One person, Optima Secure variant, paid yearly
+        gst_included: false
+        start_after: "Optima Secure - Optima Secure Gross Premium - Tier 4"
+      - document: prospectus
+        label: "Rest of Maharashtra, UP, MP, Rajasthan and Haryana; Howrah, Hooghly, 24 Parganas (Tier 5)"
+        applies_to: One person, Optima Secure variant, paid yearly
+        gst_included: false
+        start_after: "Optima Secure - Optima Secure Gross Premium - Tier 5"
+
+  - id: new-india-floater-mediclaim
+    insurer: New India Assurance
+    name: New India Floater Mediclaim
+    # Do not publish yet: these files are version V09 (code NIAHLIP25039V092425). The insurer's page
+    # now names V10 (NIAHLIP25039V102425, with a new "Uplift" plan) but links no prospectus or
+    # price chart for it (checked 2026-12-25).
+    documents:
+      - key: prospectus
+        title: Prospectus
+        url: https://www.newindia.co.in/assets/docs/know-more/health/floater-mediclaim-policy/New%20India%20Floater%20Mediclaim%20Prospectus.pdf
+        read_details: true
+      - key: price-chart
+        title: Premium chart
+        url: https://www.newindia.co.in/assets/docs/know-more/health/floater-mediclaim-policy/premium%20chart-%20New%20India%20Floater%20mediclaim%20policy.pdf
+        read_details: false
+    price_tables:
+      - document: price-chart
+        label: "Rest of India (Zone 2)"
+        applies_to: Each family member, before the family discount
+        gst_included: false
+        start_after: "Zone2:Rest of India"
+      - document: price-chart
+        label: "Maharashtra and Gujarat (Zone 1)"
+        applies_to: Each family member, before the family discount
+        gst_included: false
+        start_after: "Zone 1- Maharashtra and Gujarat"
+
+  - id: new-india-arogya-sanjeevani
+    insurer: New India Assurance
+    name: Arogya Sanjeevani
+    documents:
+      - key: prospectus
+        title: Prospectus
+        url: https://www.newindia.co.in/assets/docs/know-more/health/arogya-sanjeevani/Prospectus%20Arogya%20Sanjeevani%20Policy.pdf
+        read_details: true
+      - key: premium-chart
+        title: Premium chart
+        url: https://www.newindia.co.in/assets/docs/know-more/health/arogya-sanjeevani/Arogya%20Sanjeevani%20Premium%20Chart.pdf
+        read_details: false
+    price_tables:
+      # The chart (September 2025) is newer than the prices in the prospectus (March 2025).
+      # The example price on the plan card comes from the first table listed here.
+      - document: premium-chart
+        label: "All India, cover above ₹5 lakh"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: Age/Sum
+      - document: premium-chart
+        label: "All India, cover up to ₹5 lakh"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: Annual Premium
+
+  - id: sbi-general-arogya-sanjeevani
+    insurer: SBI General
+    name: Arogya Sanjeevani
+    documents:
+      - key: prospectus
+        title: Prospectus
+        url: https://content.sbigeneral.in/uploads/Arogya_Sanjeevani_SBI_General_Insurance_Company_Limited_Prospectus_b2d46dc6af.pdf
+        read_details: true
+      - key: rate-chart
+        title: Rate chart from 20 October 2026
+        url: https://content.sbigeneral.in/uploads/Arogya_Sanjeevani_SBI_General_Insurance_Company_Limited_Rate_Chart_w_e_f_20th_October_2026_9f00552a3f.pdf
+        read_details: false
+    price_tables:
+      # The first table, "Single Member"; its title comes after it in the file's text.
+      - document: rate-chart
+        label: All India
+        applies_to: One person
+        gst_included: false
+        start_after: "Amounts in INR"
+
+  - id: niva-bupa-reassure
+    insurer: Niva Bupa
+    name: ReAssure
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://transactions.nivabupa.com/pages/doc/Customer-Information/CIS_ReAssure.pdf
+        read_details: true
+      - key: rate-card
+        title: Rate card
+        url: https://transactions.nivabupa.com/pages/doc/premium_chart/Rate%20Card%20of%20ReAssure_v4%20UIN%20copy.pdf
+        read_details: false
+    price_tables:
+      # The titles come after the tables in the file's text. Zones: prospectus, page 30. The children's
+      # line of Zone 1 is misprinted "Zone 1", so that table starts at 18. The example in the
+      # prospectus (page 38) is 43% above this rate card: the labels say so (checked 2026-12-27).
+      - document: rate-card
+        label: "Rest of India (Zone 3); insurer's own example is higher"
+        applies_to: One person, new policy, paid yearly
+        gst_included: false
+        start_after: "Premium Rate Table for ReAssure"
+        table_on_page: 3
+      - document: rate-card
+        label: "Delhi NCR, Mumbai, Gujarat (Zone 1); insurer's own example is higher"
+        applies_to: One person, new policy, paid yearly
+        gst_included: false
+        start_after: "Premium Rate Table for ReAssure"
+        table_on_page: 1
+      - document: rate-card
+        label: "Pune, Ludhiana, Jaipur, Nashik, Hyderabad, Kolkata (Zone 2); insurer's own example is higher"
+        applies_to: One person, new policy, paid yearly
+        gst_included: false
+        start_after: "Premium Rate Table for ReAssure"
+        table_on_page: 2
+
+  - id: niva-bupa-reassure-2
+    insurer: Niva Bupa
+    name: ReAssure 2.0
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://transactions.nivabupa.com/pages/doc/Customer-Information/CIS_ReAssure-2-0.pdf
+        read_details: true
+      - key: rate-card
+        title: Rate card
+        url: https://transactions.nivabupa.com/pages/doc/premium_chart/ReAssure2-0-Combined.pdf
+        read_details: false
+    price_tables:
+      # The titles come after the tables in the file's text. Platinum+ is the variant of the example in
+      # the information sheet; that example is 7% below this rate card (checked 2026-12-27).
+      - document: rate-card
+        label: "Rest of India (Zone 2)"
+        applies_to: One person, Platinum+ variant, paid yearly
+        gst_included: false
+        start_after: "ZONE-2"
+        table_on_page: 7
+      - document: rate-card
+        label: "Delhi NCR, Mumbai, Kolkata, Gujarat (Zone 1)"
+        applies_to: One person, Platinum+ variant, paid yearly
+        gst_included: false
+        start_after: "ZONE-1"
+        table_on_page: 5
+
+  - id: star-health-assure
+    insurer: Star Health
+    name: Star Health Assure
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://d28c6jni2fmamz.cloudfront.net/CIS_Star_Health_Assure_Insurance_Policy_V_2_380ce4ce6b.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus with premium chart
+        url: https://d28c6jni2fmamz.cloudfront.net/Prospectus_Star_Health_Assure_Insurance_Policy_V_3_9b8479dfdd.pdf
+        read_details: false
+    price_tables:
+      - document: prospectus
+        label: "Rest of India (Zone D)"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: "Premium Chart for 1 Year (in Rs.) (Excluding GST) | Zone D"
+      - document: prospectus
+        label: "Delhi, Gurgaon, Noida, Faridabad, Ghaziabad, Mumbai, Thane, Ahmedabad, Surat, Vadodara (Zone A)"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: "Premium Chart for 1 Year (in Rs.) (Excluding GST) | Zone A"
+      - document: prospectus
+        label: "Pune, Nashik, Chennai, Bengaluru, Hyderabad, Kochi area, Trivandrum, rest of Gujarat (Zone B)"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: "Premium Chart for 1 Year (in Rs.) (Excluding GST) | Zone B"
+      - document: prospectus
+        label: "Rest of NCR, rest of Telangana, Indore, Gwalior, Aligarh, Mathura, Kollam, Wayanad, Ahmednagar (Zone C)"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: "Premium Chart for 1 Year (in Rs.) (Excluding GST) | Zone C"
+
+  - id: star-women-care
+    insurer: Star Health
+    name: Star Women Care
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://cdn.starhealth.in/assets/uploads/website-v5/CIS-Star%20Women%20Care%20Insurance%20Policy_20261021044400.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus with premium chart
+        url: https://cdn.starhealth.in/assets/uploads/website-v5/Prospectus-Star%20Women%20Care%20Insurance%20Policy_20261021044400.pdf
+        read_details: false
+    price_tables:
+      - document: prospectus
+        label: "All India"
+        applies_to: One woman, paid yearly
+        gst_included: false
+        start_after: "for 1A – Female only"
+
+  - id: bajaj-my-health-care-plan-5
+    insurer: Bajaj General
+    name: My Health Care Plan (Plan 5)
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://www.bajajgeneralinsurance.com/download-documents/health-insurance/My-Health-Care-Plan/My-Health-Care-Plan-(Plan-5)_CIS.pdf
+        read_details: true
+      - key: premium-chart
+        title: Premium chart
+        url: https://www.bajajgeneralinsurance.com/download-documents/health-insurance/My-Health-Care-Plan/MHCP-PLAN-5-PERMIUM-CHART.pdf
+        read_details: false
+    price_tables:
+      - document: premium-chart
+        label: "Most of India (Zone B): all places not in Zone A or Zone C"
+        applies_to: One person, paid yearly
+        gst_included: null  # the chart does not say
+        start_after: "ZONE B"
+        text_down_columns: true
+      - document: premium-chart
+        label: "Delhi NCR, Mumbai, Navi Mumbai, Thane, Kalyan, Hyderabad, Secunderabad (Zone A)"
+        applies_to: One person, paid yearly
+        gst_included: null  # the chart does not say
+        start_after: "ZONE A"
+        text_down_columns: true
+      - document: premium-chart
+        label: "Bihar, Chandigarh, Chhattisgarh, Goa, Himachal Pradesh, J&K, Jharkhand, Odisha, Punjab, Uttarakhand, Andaman & Nicobar and the North East except Assam (Zone C)"
+        applies_to: One person, paid yearly
+        gst_included: null  # the chart does not say
+        start_after: "• Odisha • Punjab"
+        text_down_columns: true
+
+  - id: tata-aig-medicare-select
+    insurer: Tata AIG
+    name: MediCare Select
+    # No price_tables: in the text of the rate chart, the ages for Rest of India (Zone C) are apart from
+    # their prices, so the prices cannot be read safely (checked 2026-12-27).
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://www.tataaig.com/s3/medicare_select_cis_e7df7ce2ec.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus
+        url: https://www.tataaig.com/s3/medicare_select_prospectus_efd23b0ad6.pdf
+        read_details: false
+      - key: rate-chart
+        title: Rate chart
+        url: https://www.tataaig.com/s3/tata_aig_medicare_select_rate_chart_final_10b44c2d1c.pdf
+        read_details: false
+
+  - id: national-mediclaim
+    insurer: National Insurance
+    name: National Mediclaim Policy
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://nationalinsurance.nic.co.in/sites/default/files/2026-12/NMP%20CIS_0.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus with rate chart
+        url: https://nationalinsurance.nic.co.in/sites/default/files/2026-12/NMP%20Prospectus.pdf
+        read_details: true  # ages, family and maternity are not in the information sheet
+    price_tables:
+      - document: prospectus
+        label: "All India"
+        applies_to: One person, paid yearly, without the 5.4% extra for cashless treatment through a claims agent (TPA)
+        gst_included: false
+        start_after: "Rate Chart (in ₹ per Individual, without TPA Charges)"
+
+  - id: chola-flexi-health
+    insurer: Chola MS
+    name: Flexi Health
+    # Details are read from the prospectus: the customer information sheet is a blank form.
+    documents:
+      - key: prospectus
+        title: Prospectus
+        url: https://www.cholainsurance.com/documents/20121/o/Flexi%20Health%20CHOHLIP24145V062526-Prospectus.pdf/38b3de49-7f41-3ff3-b688-1e851dc0d579
+        read_details: true
+      - key: rate-chart
+        title: Rate chart
+        url: https://www.cholainsurance.com/documents/20121/o/Flexi%20Health%20CHOHLIP24145V062526-Ratechart.pdf/ab5f69ce-4057-739e-00ed-87bd8fa99e2b
+        read_details: false
+    price_tables:
+      - document: rate-chart
+        label: "Rest of India (Tier 2)"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: "Page 20 of 41"
+        table_on_page: 1
+      - document: rate-chart
+        label: "Mumbai, Chennai, Bengaluru, Kolkata, New Delhi, Gurgaon, Hyderabad, Ahmedabad (Tier 1)"
+        applies_to: One person, paid yearly
+        gst_included: false
+        start_after: "Page 1 of 41"
+        table_on_page: 1
+
+  - id: digit-health
+    insurer: Digit
+    name: Digit Health Insurance
+    # The prospectus has seven more variants with their own prices. Tables for one person on page 54: the
+    # first right after the heading, the second is the fifth on the page.
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://www.godigit.com/content/dam/godigit/directportal/en/downloads/health/cis-digit-health-insurance-policy.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus with rate chart
+        url: https://www.godigit.com/content/dam/godigit/directportal/en/downloads/health/prospectus-digit-health-insurance-policy.pdf
+        read_details: false
+    price_tables:
+      - document: prospectus
+        label: "Rest of India (Zone 2), cover up to ₹15 lakh"
+        applies_to: One person, Double Wallet variant, paid yearly
+        gst_included: false
+        start_after: "Double Wallet Plan Zone 2"
+      - document: prospectus
+        label: "Rest of India (Zone 2), cover from ₹20 lakh"
+        applies_to: One person, Double Wallet variant, paid yearly
+        gst_included: false
+        start_after: "Double Wallet Plan Zone 2"
+        table_on_page: 5
+      - document: prospectus
+        label: "Delhi NCR, Mumbai, Navi Mumbai, Thane, Kalyan (Zone 1), cover up to ₹15 lakh"
+        applies_to: One person, Double Wallet variant, paid yearly
+        gst_included: false
+        start_after: "Double Wallet Plan Zone 1"
+      - document: prospectus
+        label: "Delhi NCR, Mumbai, Navi Mumbai, Thane, Kalyan (Zone 1), cover from ₹20 lakh"
+        applies_to: One person, Double Wallet variant, paid yearly
+        gst_included: false
+        start_after: "Double Wallet Plan Zone 1"
+        table_on_page: 2
+
+  - id: universal-sompo-complete-healthcare
+    insurer: Universal Sompo
+    name: Complete Healthcare
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://www.universalsompo.com/assets/file/complete-healthcare-insurance/chi-cis.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus
+        url: https://www.universalsompo.com/assets/file/complete-healthcare-insurance/chi-prospectus.pdf
+        read_details: true  # rooms, existing illnesses and ages are not in the information sheet
+      - key: premium-chart
+        title: Premium chart
+        url: https://www.universalsompo.com/assets/file/complete-healthcare-insurance/chi-premium-chart.pdf
+        read_details: false
+    price_tables:
+      - document: premium-chart
+        label: "All India"
+        applies_to: One person, paid yearly
+        gst_included: null  # the chart does not say
+        start_after: "1 Adult"
+
+  - id: royal-sundaram-lifeline
+    insurer: Royal Sundaram
+    name: Lifeline
+    # Details are read from the prospectus: no customer information sheet in English was found.
+    # The chart has three products side by side; columns 4 to 11 are Supreme. Only Zone 1 is printed; the
+    # prospectus gives 25% off for Zone 2.
+    documents:
+      - key: prospectus
+        title: Prospectus
+        url: https://www.royalsundaram.in/assets/forms-central/Prospectus_and_Sales_Literature_Lifeline.pdf
+        read_details: true
+      - key: rate-chart
+        title: Premium table
+        url: https://www.royalsundaram.in/assets/forms-central/premium/Life-Line-premium-table.pdf
+        read_details: false
+    price_tables:
+      - document: rate-chart
+        label: "Delhi NCR, Mumbai, Bengaluru, Chennai, Pune, Hyderabad, Kolkata, Gujarat (Zone 1); the insurer gives 25% off in the rest of India"
+        applies_to: One person, Supreme variant, paid yearly
+        gst_included: null  # the chart does not say
+        start_after: "Individual"
+        columns: [4, 11]
+
+  - id: generali-central-health-absolute
+    insurer: Generali Central
+    name: Health Absolute
+    # People who join after age 60 pay the prices of other tables (page 55 on).
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://assets.generalicentralinsurance.com/strapi/health_absolute_cis_8e8cfcfc8e.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus with rate chart
+        url: https://assets.generalicentralinsurance.com/strapi/health_absolute_prospectus_c48067aeef.pdf
+        read_details: true  # rooms, days before and after hospital and ages are not in the information sheet
+    price_tables:
+      - document: prospectus
+        label: "Rest of India (Zone B)"
+        applies_to: One person who joins by age 60, paid yearly
+        gst_included: false
+        start_after: "Annexure I – Premium rates exclusive of Goods"
+        table_on_page: 2
+      - document: prospectus
+        label: "Mumbai, Delhi NCR, Bangalore, Ahmedabad, Ludhiana, Gandhinagar, Vadodara, Anand, Surat, Indore (Zone A)"
+        applies_to: One person who joins by age 60, paid yearly
+        gst_included: false
+        start_after: "Annexure I – Premium rates exclusive of Goods"
+        table_on_page: 1
+
+  - id: acko-health-2
+    insurer: Acko
+    name: Acko Health II
+    # No price chart was found (checked 2026-12-27).
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://acko-cms.ackoassets.com/3_CIS_Acko_Health_II_9644076725.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus
+        url: https://acko-cms.ackoassets.com/7_Prospectus_Acko_Health_II_4be5528d83.pdf
+        read_details: false
+
+  - id: galaxy-promise
+    insurer: Galaxy Health
+    name: Galaxy Promise
+    # No price chart was found (checked 2026-12-27).
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://www.galaxyhealth.com/assets/preloaded/Galaxy_Promise_CIS_Sep_2026_V2.pdf
+        read_details: true
+      - key: prospectus
+        title: Prospectus
+        url: https://www.galaxyhealth.com/assets/preloaded/Galaxy_Promise_Prospectus_Sep_2026.pdf
+        read_details: false
+
+  - id: aditya-birla-activ-one-nxt
+    insurer: Aditya Birla Health
+    name: Activ One NXT
+    # No price chart was found. The general Activ One prospectus is another product code, so it is not
+    # used (checked 2026-12-27).
+    documents:
+      - key: cis
+        title: Customer information sheet
+        url: https://www.adityabirlacapital.com/healthinsurance/assets/pdf/active-one/NXT/product-information/customer-information-sheet.pdf
+        read_details: true

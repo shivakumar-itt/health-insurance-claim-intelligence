@@ -1,0 +1,88 @@
+# How the chatbot suggests plans. Checked at start-up. Restart the backend after a change.
+#
+# The points and rules below were made for this project and approved by its owner on 2026-12-25. They
+# are not an official standard. Review them again before suggestions are used by real customers.
+#
+# Plans that cannot fit (ages, cover amount, family type) are left out. The others are ordered by
+# points; more points come first, and plans with equal points are listed by insurer name. A detail
+# that the insurer's document does not state never leaves a plan out: it is shown as "not checked".
+
+version: "2026.12.25-1"
+
+most_suggested: 3
+
+# A message with one of these starts the suggestion questions at once. Other ways of asking are
+# recognised by the AI.
+start_phrases: [which plan should i, which plan is best, which policy should i, suggest a plan, suggest me a plan, suggest plans, recommend a plan, recommend me a plan, help me choose]
+
+# A message that is only one of these skips the question.
+skip_words: [skip, skip this question, next, no idea, not sure]
+
+# Asked in this order, each once, unless the answer is already known.
+# "asks": PEOPLE, COVER, BUDGET, ILLNESS, PREFERENCES
+questions:
+  - code: PEOPLE
+    asks: [PEOPLE]
+    text: "I can narrow it down. Who is it for, and how old is everyone? For example: me 34, my wife 32, one child 4."
+  - code: COVER_BUDGET
+    asks: [COVER, BUDGET]
+    text: "How much cover would you like, and what is your yearly budget? For example: 10 lakh cover, up to 20,000 a year."
+  - code: HEALTH_PREFERENCES
+    asks: [ILLNESS, PREFERENCES]
+    text: "Does anyone already have an illness? Please say only yes or no, not which one. And does any of this matter to you: maternity cover, or paying no share of each claim yourself?"
+
+# Details (from catalogue.yaml) with the ages that can join.
+joining_age:
+  ADULT: ADULT_ENTRY_AGE
+  CHILD: CHILD_ENTRY_AGE
+
+# Codes of the "families" filter in catalogue.yaml: for one person, and for more than one.
+single_type: INDIVIDUAL
+family_type: FAMILY
+
+budget_points:
+  within: 30
+  within_in_some_areas: 15  # the price depends on where you live
+  not_checked: 10           # no price published
+  over: 0
+
+# Used only if someone has an existing illness. A wait longer than the last step gets 0 points.
+illness_wait:
+  detail: PRE_EXISTING_WAIT
+  steps:
+    - {up_to_months: 12, points: 30}
+    - {up_to_months: 24, points: 20}
+    - {up_to_months: 36, points: 10}
+  not_checked: 5
+
+# Used only if the visitor asks for them. "against_words" win over "for_words"; if neither is in the
+# insurer's words, the preference is shown as not checked. With "against_if_number", any number in the
+# insurer's words also counts as against.
+preferences:
+  - code: MATERNITY
+    label: Maternity cover
+    detail: MATERNITY
+    for_words: [covered, payable]
+    # "excl18" or "excl 18" is the code of the maternity exclusion in the insurers' own lists of exclusions.
+    against_words: [not covered, excluded, exclusion, exclusions, excl18, excl 18, not payable, except, optional, add on, rider]
+    against_if_number: false
+    points: 20
+    not_checked: 5
+  - code: NO_CO_PAYMENT
+    label: No share of each claim to pay
+    detail: CO_PAYMENT
+    for_words: [no co payment, no copayment, no co pay, nil, not applicable, zero]
+    against_words: [optional, voluntary]
+    against_if_number: true  # "20% of each claim"
+    points: 20
+    not_checked: 5
+
+# How a family's yearly price is worked out, only where the insurer's document prints the rule.
+# "document_hash" is the SHA-256 of the file the rule was read from. If the insurer changes the file,
+# no family price is shown until someone reads the rule again and updates this entry.
+family_prices:
+  # "Discount on number of members: 2 members 5%, 3 members 10%, 4 members & above 15%"
+  # (prospectus, page 15; the price chart gives the price of each member)
+  new-india-floater-mediclaim:
+    document_hash: 2919858c2bfdd658a547d8c74d4e32befff26b4556f63348536bf6d8945e6e82
+    discount_by_members: {2: 5, 3: 10, 4: 15}

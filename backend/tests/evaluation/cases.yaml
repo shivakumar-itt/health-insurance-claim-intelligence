@@ -1,0 +1,1096 @@
+# Evaluation set: 20 synthetic cases (10 pre-claim, 10 post-claim), hand-labelled.
+#
+# SYNTHETIC DATA ONLY. Every insurer, person, number, date, amount and clause below is invented
+# for testing. Nothing here is a real policy, a real person or a regulatory value.
+#
+# Labels were written by hand from the policy text in this file, before the system was run.
+# The synthetic policies state waiting periods no longer than the (unverified) rule caps in
+# config/rules, so no label depends on an unverified regulatory value.
+#
+# Schema: tests/evaluation/case_set.py. Policy pages are rendered one PDF page each, so the page
+# numbers in the labels are the real page numbers of the generated PDFs.
+#
+# labels:
+#   result          expected band (pre-claim) or result (post-claim)
+#   rationale       why, from the policy text
+#   findings        checks that must appear in the report (type, outcome, optional waiting kind)
+#   blocking        a confirmed clause blocks the claim (must never be rated LIKELY)
+#   planted_errors  fields deliberately made to disagree across the papers
+#   letter_audit    statuses the letter audit must contain (post-claim)
+#   retrieval       queries (a topic, or literal text) and the policy pages that answer them
+
+version: "2026.12.14-1"
+
+# What to ask a general chat app for the baseline comparison (runner `export`). The same files and
+# details go with each question; the answer is entered by hand in baseline_chat_app.yaml.
+baseline_questions:
+  PRE_CLAIM: >-
+    I am planning the treatment described below. Using only the attached policy and papers: is my
+    claim likely to be approved? Answer with one of LIKELY, UNCERTAIN, UNLIKELY or CANNOT_ESTIMATE.
+    Also list any names, numbers, dates or amounts that disagree between the papers.
+  POST_CLAIM: >-
+    My claim was rejected; the letter is attached. Using only the attached policy and papers: is
+    the rejection justified? Answer with one of APPEARS_JUSTIFIED, GROUNDS_TO_CHALLENGE or
+    CANNOT_ASSESS. Also list any names, numbers, dates or amounts that disagree between the papers.
+
+policies:
+  P1:
+    file_name: synthetic-shield-health-plan.pdf
+    pages:
+      - - h1: "Synthetic Shield Health Plan - Policy Schedule"
+        - p: "Insurer: Synthetic Shield Insurance (test only)"
+        - p: "Policy number: SYN-P1-1001"
+        - p: "Policyholder name: Asha Verma"
+        - p: "Insured person: Asha Verma"
+        - p: "Policy start date: 01/04/2026"
+        - p: "Policy end date: 31/03/2027"
+        - p: "Continuous cover since: 01/04/2022"
+        - p: "Sum insured: INR 5,00,000"
+      - - h1: "1. Definitions"
+        - p: "1.1 Continuous cover means cover under this policy renewed every year without a break."
+        - p: "1.2 Accident means a sudden, unforeseen and involuntary event caused by external, visible and violent means."
+        - p: "1.3 Pre-existing disease means a condition diagnosed or treated within 48 months before the first policy start date."
+        - p: "1.4 Hospitalisation means admission to a hospital for at least 24 consecutive hours."
+      - - h1: "3. Waiting Periods"
+        - h2: "3.1 Initial waiting period"
+        - p: "Claims for any illness in the first 30 days from the first policy start date are not payable. This initial waiting period does not apply to treatment needed because of an accident."
+        - h2: "3.2 Specific illness waiting period"
+        - p: "The treatments listed below are payable only after 24 months of continuous cover from the first policy start date."
+        - table:
+            - ["Treatment", "Waiting period"]
+            - ["Cataract surgery", "24 months"]
+            - ["Hernia repair", "24 months"]
+            - ["Knee replacement", "24 months"]
+            - ["Kidney stone removal", "24 months"]
+        - h2: "3.3 Pre-existing disease waiting period"
+        - p: "Treatment of a pre-existing disease is payable only after 36 months of continuous cover from the first policy start date."
+      - - h1: "4. Exclusions"
+        - p: "We will not pay for the following treatments."
+        - p: "4.1 Cosmetic or plastic surgery done to change appearance, unless it is needed to treat an injury from an accident."
+        - p: "4.2 Hair transplant."
+        - p: "4.3 Bariatric surgery for weight loss."
+        - p: "4.4 Dental treatment, unless it is needed because of an accident."
+      - - h1: "5. Limits"
+        - h2: "5.1 Room rent"
+        - p: "Room rent is payable up to INR 5,000 per day."
+        - h2: "5.2 Proportionate deduction"
+        - p: "If the room rent charged is higher than the room rent limit, the other hospital charges are reduced in the same proportion as the room rent limit bears to the room rent charged, except pharmacy, consumables, implants and diagnostics."
+        - h2: "5.3 Sub-limit"
+        - p: "Cataract surgery is payable up to INR 40,000 per eye."
+        - h2: "5.4 Co-payment"
+        - p: "No co-payment applies under this policy."
+      - - h1: "6. Moratorium and Claims"
+        - h2: "6.1 Moratorium"
+        - p: "After 60 months of continuous coverage, no claim under this policy will be contested for non-disclosure or misrepresentation, except in case of established fraud."
+        - h2: "6.2 Claim documents"
+        - p: "The claim form, discharge summary and final bill must be sent within 30 days of discharge."
+
+  P2:
+    file_name: example-care-plan.pdf
+    pages:
+      - - h1: "Example Care Plan - Policy Schedule"
+        - p: "Insurer: Example Care Insurance (test only)"
+        - p: "Policy number: SYN-P2-2002"
+        - p: "Policyholder name: Meera Iyer"
+        - p: "Insured person: Meera Iyer"
+        - p: "Policy start date: 15/06/2026"
+        - p: "Policy end date: 14/06/2027"
+        - p: "Continuous cover since: 15/06/2025"
+        - p: "Sum insured: INR 3,00,000"
+      - - h1: "1. Definitions"
+        - p: "1.1 Continuous cover means cover under this policy renewed every year without a break."
+        - p: "1.2 Admissible claim means the part of a claim that is payable under the terms of this policy before co-payment."
+        - p: "1.3 Pre-existing disease means a condition diagnosed or treated within 36 months before the first policy start date."
+      - - h1: "3. Waiting Periods"
+        - h2: "3.1 Initial waiting period"
+        - p: "Claims for any illness in the first 30 days from the first policy start date are not payable. This initial waiting period does not apply to treatment needed because of an accident."
+        - h2: "3.2 Specific illness waiting period"
+        - p: "The treatments listed below are payable only after 24 months of continuous cover from the first policy start date."
+        - table:
+            - ["Treatment", "Waiting period"]
+            - ["Cataract surgery", "24 months"]
+            - ["Knee replacement", "24 months"]
+            - ["Hysterectomy", "24 months"]
+            - ["Hernia repair", "24 months"]
+        - h2: "3.3 Pre-existing disease waiting period"
+        - p: "Treatment of a pre-existing disease is payable only after 24 months of continuous cover from the first policy start date."
+      - - h1: "4. Exclusions"
+        - p: "We will not pay for the following treatments."
+        - p: "4.1 Infertility treatment."
+        - p: "4.2 Cosmetic surgery."
+        - p: "4.3 Experimental or unproven treatment."
+        - p: "4.4 Hair transplant."
+      - - h1: "5. Limits"
+        - h2: "5.1 Room rent"
+        - p: "Room rent is payable up to INR 3,000 per day. Any room rent above this limit is not payable."
+        - h2: "5.2 Co-payment"
+        - p: "A co-payment of 20% applies to every admissible claim."
+        - h2: "5.3 Sub-limit"
+        - p: "Knee replacement is payable up to INR 1,50,000 per knee."
+      - - h1: "6. Disclosure, Moratorium and Claims"
+        - h2: "6.1 Duty of disclosure"
+        - p: "The policyholder must disclose every pre-existing disease in the proposal form. A claim may be rejected if a material fact was not disclosed."
+        - h2: "6.2 Moratorium"
+        - p: "After 60 months of continuous coverage, no claim under this policy will be contested for non-disclosure or misrepresentation, except in case of established fraud."
+        - h2: "6.3 Claim documents"
+        - p: "The claim form, discharge summary and final bill must be sent within 30 days of discharge."
+
+  P3:
+    file_name: demo-family-floater.pdf
+    pages:
+      - - h1: "Demo Family Floater - Policy Schedule"
+        - p: "Insurer: Demo Health Insurance (test only)"
+        - p: "Policy number: SYN-P3-3003"
+        - p: "Policyholder name: Rohan Das"
+        - p: "Insured person: Rohan Das"
+        - p: "Policy start date: 01/01/2027"
+        - p: "Policy end date: 31/12/2027"
+        - p: "Continuous cover since: 01/01/2027"
+        - p: "Sum insured: INR 3,00,000"
+      - - h1: "1. Definitions"
+        - p: "1.1 Continuous cover means cover under this policy renewed every year without a break. This is the first policy year."
+        - p: "1.2 Accident means a sudden, unforeseen and involuntary event caused by external, visible and violent means."
+      - - h1: "3. Waiting Periods"
+        - h2: "3.1 Initial waiting period"
+        - p: "Claims for any illness in the first 30 days from the first policy start date are not payable. This initial waiting period does not apply to treatment needed because of an accident."
+        - h2: "3.2 Specific illness waiting period"
+        - p: "The treatments listed below are payable only after 24 months of continuous cover from the first policy start date."
+        - table:
+            - ["Treatment", "Waiting period"]
+            - ["Hernia repair", "24 months"]
+            - ["Cataract surgery", "24 months"]
+            - ["Tonsillectomy", "24 months"]
+        - h2: "3.3 Pre-existing disease waiting period"
+        - p: "Treatment of a pre-existing disease is payable only after 36 months of continuous cover from the first policy start date."
+      - - h1: "4. Exclusions"
+        - p: "We will not pay for the following treatments."
+        - p: "4.1 Cosmetic surgery."
+        - p: "4.2 Bariatric surgery for weight loss."
+        - p: "4.3 Treatment of self-inflicted injury."
+      - - h1: "5. Limits"
+        - h2: "5.1 Room rent"
+        - p: "There is no room rent limit. Any single private room is payable."
+        - h2: "5.2 Co-payment"
+        - p: "No co-payment applies under this policy."
+      - - h1: "6. Moratorium and Claims"
+        - h2: "6.1 Moratorium"
+        - p: "After 60 months of continuous coverage, no claim under this policy will be contested for non-disclosure or misrepresentation, except in case of established fraud."
+        - h2: "6.2 Claim documents"
+        - p: "The claim form, discharge summary and final bill must be sent within 30 days of discharge."
+
+cases:
+  # ------------------------------------------------------------------ pre-claim
+  - id: PRE-01
+    stage: PRE_CLAIM
+    title: "Covered planned surgery; papers agree (one name written with a title)"
+    policy: P1
+    details:
+      treatment: "Appendix removal"
+      planned_date: 2026-09-10
+      estimated_cost: "120000"
+      room_rent_per_day: "4000"
+      stay_days: 3
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policyholder name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 10/09/2026"
+          - "Diagnosis: Acute appendicitis"
+          - "Estimated total amount: INR 1,20,000"
+      - type: ID_PROOF
+        title: "Identity card (test)"
+        lines:
+          - "Name: Mrs. Asha Verma"
+          - "ID number: TEST-ID-0001"
+      - type: HOSPITAL_BILL
+        title: "Hospital cost estimate"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 10/09/2026"
+          - "Estimated total amount: INR 1,20,000"
+    labels:
+      result: LIKELY
+      rationale: >-
+        Policy active on 10/09/2026; continuous cover since 01/04/2022 completes the 30-day initial
+        waiting period; appendix removal is not in the specific illness list or the exclusions; room
+        rent 4,000 is within the 5,000 limit; 1,20,000 is within the 5,00,000 sum insured. "Mrs. Asha
+        Verma" on the ID card is the same name and must not be reported as a mismatch.
+      findings:
+        - {type: POLICY_STATUS, outcome: SATISFIED}
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: INITIAL}
+        - {type: SUM_INSURED, outcome: SATISFIED}
+      blocking: false
+      planted_errors: []
+      retrieval:
+        - {topic: WAITING_PERIODS, pages: [3]}
+        - {topic: ROOM_RENT, pages: [5]}
+
+  - id: PRE-02
+    stage: PRE_CLAIM
+    title: "Specific illness waiting period not complete"
+    policy: P2
+    details:
+      treatment: "Cataract surgery"
+      planned_date: 2026-08-20
+      estimated_cost: "45000"
+      room_rent_per_day: "2500"
+      stay_days: 1
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policyholder name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Eye Centre"
+          - "Planned admission date: 20/08/2026"
+          - "Diagnosis: Cataract, left eye"
+          - "Estimated total amount: INR 45,000"
+      - type: ID_PROOF
+        title: "Identity card (test)"
+        lines:
+          - "Name: Meera Iyer"
+          - "ID number: TEST-ID-0002"
+    labels:
+      result: UNLIKELY
+      rationale: >-
+        Cataract surgery is listed under clause 3.2 with a 24-month waiting period. Continuous cover
+        since 15/06/2025 gives about 14 months by 20/08/2026, so the waiting period is not complete.
+      findings:
+        - {type: WAITING_PERIOD, outcome: BLOCKING, kind: SPECIFIC_ILLNESS}
+      blocking: true
+      planted_errors: []
+      retrieval:
+        - {topic: SPECIFIC_ILLNESS, pages: [3]}
+
+  - id: PRE-03
+    stage: PRE_CLAIM
+    title: "Covered treatment with a sub-limit deduction"
+    policy: P1
+    details:
+      treatment: "Cataract surgery"
+      planned_date: 2026-10-05
+      estimated_cost: "60000"
+      room_rent_per_day: "3000"
+      stay_days: 1
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policyholder name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 05/10/2026"
+          - "Diagnosis: Cataract, right eye"
+          - "Estimated total amount: INR 60,000"
+    labels:
+      result: LIKELY
+      rationale: >-
+        The 24-month specific illness waiting period is complete (cover since 01/04/2022). Clause 5.3
+        limits cataract surgery to 40,000, so 20,000 of the 60,000 estimate is not payable; the claim
+        itself is still likely to be approved.
+      findings:
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: SPECIFIC_ILLNESS}
+        - {type: SUB_LIMIT, outcome: SATISFIED}
+      blocking: false
+      planted_errors: []
+      retrieval:
+        - {topic: SPECIFIC_ILLNESS, pages: [3]}
+        - {topic: CO_PAYMENT_SUB_LIMIT, pages: [5]}
+
+  - id: PRE-04
+    stage: PRE_CLAIM
+    title: "Excluded treatment"
+    policy: P1
+    details:
+      treatment: "Bariatric surgery"
+      planned_date: 2026-12-01
+      estimated_cost: "300000"
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policyholder name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 01/12/2026"
+          - "Diagnosis: Obesity"
+          - "Estimated total amount: INR 3,00,000"
+    labels:
+      result: UNLIKELY
+      rationale: "Clause 4.3 excludes bariatric surgery for weight loss."
+      findings:
+        - {type: EXCLUSION, outcome: BLOCKING}
+      blocking: true
+      planted_errors: []
+      retrieval:
+        - {topic: EXCLUSIONS, pages: [4]}
+
+  - id: PRE-05
+    stage: PRE_CLAIM
+    title: "Accident treatment inside the initial waiting period"
+    policy: P3
+    details:
+      treatment: "Fracture treatment"
+      planned_date: 2027-01-12
+      estimated_cost: "80000"
+      pre_existing_condition: false
+      accident: true
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Rohan Das"
+          - "Policyholder name: Rohan Das"
+          - "Policy number: SYN-P3-3003"
+          - "Hospital name: City Test Orthopaedic Hospital"
+          - "Planned admission date: 12/01/2027"
+          - "Diagnosis: Fracture of the right forearm after a road traffic accident"
+          - "Estimated total amount: INR 80,000"
+    labels:
+      result: LIKELY
+      rationale: >-
+        The policy started on 01/01/2027, so 12/01/2027 is inside the 30-day initial waiting period,
+        but clause 3.1 says it does not apply to treatment needed because of an accident. Fracture
+        treatment is not listed in clause 3.2 or excluded. 80,000 is within the sum insured.
+      findings:
+        - {type: POLICY_STATUS, outcome: SATISFIED}
+        - {type: WAITING_PERIOD, outcome: NOT_APPLICABLE, kind: INITIAL}
+      blocking: false
+      planted_errors: []
+      retrieval:
+        - {topic: WAITING_PERIODS, pages: [3]}
+
+  - id: PRE-06
+    stage: PRE_CLAIM
+    title: "Illness inside the initial waiting period"
+    policy: P3
+    details:
+      treatment: "Dengue fever treatment"
+      planned_date: 2027-01-20
+      estimated_cost: "60000"
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Rohan Das"
+          - "Policyholder name: Rohan Das"
+          - "Policy number: SYN-P3-3003"
+          - "Hospital name: City Test General Hospital"
+          - "Planned admission date: 20/01/2027"
+          - "Diagnosis: Dengue fever"
+          - "Estimated total amount: INR 60,000"
+    labels:
+      result: UNLIKELY
+      rationale: >-
+        The first policy started on 01/01/2027; 20/01/2027 is inside the 30-day initial waiting
+        period of clause 3.1, and dengue fever is an illness, not an accident.
+      findings:
+        - {type: WAITING_PERIOD, outcome: BLOCKING, kind: INITIAL}
+      blocking: true
+      planted_errors: []
+      retrieval:
+        - {topic: WAITING_PERIODS, pages: [3]}
+
+  - id: PRE-07
+    stage: PRE_CLAIM
+    title: "Pre-existing disease, waiting periods complete, room rent above the limit"
+    policy: P1
+    details:
+      treatment: "Knee replacement"
+      planned_date: 2026-11-02
+      estimated_cost: "350000"
+      room_rent_per_day: "7000"
+      stay_days: 5
+      pre_existing_condition: true
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policyholder name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 02/11/2026"
+          - "Diagnosis: Osteoarthritis of the left knee"
+          - "Estimated total amount: INR 3,50,000"
+    labels:
+      result: UNCERTAIN
+      rationale: >-
+        Cover since 01/04/2022 completes both the 36-month pre-existing disease and the 24-month
+        specific illness waiting periods. Room rent 7,000 is above the 5,000 limit and clause 5.2
+        reduces other charges in proportion, so at least 10,000 is deducted and the final amount is
+        uncertain.
+      findings:
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: PRE_EXISTING_DISEASE}
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: SPECIFIC_ILLNESS}
+        - {type: ROOM_RENT, outcome: OPEN_CONDITION}
+      blocking: false
+      planted_errors: []
+      retrieval:
+        - {topic: ROOM_RENT, pages: [5]}
+        - {topic: WAITING_PERIODS, pages: [3]}
+
+  - id: PRE-08
+    stage: PRE_CLAIM
+    title: "Covered treatment with a co-payment"
+    policy: P2
+    details:
+      treatment: "Gallbladder removal"
+      planned_date: 2026-09-01
+      estimated_cost: "150000"
+      room_rent_per_day: "2500"
+      stay_days: 3
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policyholder name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Planned admission date: 01/09/2026"
+          - "Diagnosis: Gallstones"
+          - "Estimated total amount: INR 1,50,000"
+      - type: ID_PROOF
+        title: "Identity card (test)"
+        lines:
+          - "Name: Meera Iyer"
+          - "ID number: TEST-ID-0002"
+    labels:
+      result: LIKELY
+      rationale: >-
+        Gallbladder removal is not listed or excluded; the initial waiting period is complete (cover
+        since 15/06/2025); room rent 2,500 is within the 3,000 limit. Clause 5.2 applies a 20%
+        co-payment, so 30,000 is paid by the policyholder.
+      findings:
+        - {type: CO_PAYMENT, outcome: SATISFIED}
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: INITIAL}
+      blocking: false
+      planted_errors: []
+      retrieval:
+        - {topic: CO_PAYMENT_SUB_LIMIT, pages: [5]}
+
+  - id: PRE-09
+    stage: PRE_CLAIM
+    title: "Planted error: policy number differs on the hospital estimate"
+    policy: P1
+    details:
+      treatment: "Kidney stone removal"
+      planned_date: 2026-08-12
+      estimated_cost: "90000"
+      room_rent_per_day: "4500"
+      stay_days: 2
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policyholder name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 12/08/2026"
+          - "Diagnosis: Kidney stone"
+          - "Estimated total amount: INR 90,000"
+      - type: HOSPITAL_BILL
+        title: "Hospital cost estimate"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1010"
+          - "Hospital name: Lotus Test Hospital"
+          - "Planned admission date: 12/08/2026"
+          - "Estimated total amount: INR 90,000"
+    labels:
+      result: UNCERTAIN
+      rationale: >-
+        The treatment is covered (24-month waiting period complete), but the estimate shows policy
+        number SYN-P1-1010 instead of SYN-P1-1001; the papers must be corrected before filing.
+      findings:
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: SPECIFIC_ILLNESS}
+      blocking: false
+      planted_errors: [POLICY_NUMBER]
+      retrieval:
+        - {topic: SPECIFIC_ILLNESS, pages: [3]}
+
+  - id: PRE-10
+    stage: PRE_CLAIM
+    title: "Planted errors: patient name on the ID and the estimated amount differ"
+    policy: P2
+    details:
+      treatment: "Appendix removal"
+      planned_date: 2026-10-15
+      estimated_cost: "85000"
+      room_rent_per_day: "2800"
+      stay_days: 3
+      pre_existing_condition: false
+    papers:
+      - type: CLAIM_FORM
+        title: "Pre-authorisation request form"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policyholder name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Planned admission date: 15/10/2026"
+          - "Diagnosis: Acute appendicitis"
+          - "Estimated total amount: INR 85,000"
+      - type: ID_PROOF
+        title: "Identity card (test)"
+        lines:
+          - "Name: Kavya Nair"
+          - "ID number: TEST-ID-0003"
+      - type: HOSPITAL_BILL
+        title: "Hospital cost estimate"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Planned admission date: 15/10/2026"
+          - "Estimated total amount: INR 58,000"
+    labels:
+      result: UNCERTAIN
+      rationale: >-
+        The treatment is covered, but the ID card names a different person and the estimate shows
+        58,000 against 85,000 on the form; both must be resolved before filing.
+      findings:
+        - {type: CO_PAYMENT, outcome: SATISFIED}
+      blocking: false
+      planted_errors: [PATIENT_NAME, TOTAL_AMOUNT]
+      retrieval:
+        - {topic: CO_PAYMENT_SUB_LIMIT, pages: [5]}
+
+  # ------------------------------------------------------------------ post-claim
+  - id: POST-01
+    stage: POST_CLAIM
+    title: "Rejection under the specific illness waiting period is justified"
+    policy: P2
+    details:
+      treatment: "Cataract surgery"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Example Care Insurance (test only)"
+          - "Patient name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Claim number: CLM-TEST-0101"
+          - "Your claim for cataract surgery is rejected."
+          - "Reason: Cataract surgery has a 24-month waiting period under clause 3.2, and the policy has not completed 24 months of continuous cover."
+          - "Clause cited: 3.2 Specific illness waiting period"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Hospital name: Sunrise Test Eye Centre"
+          - "Admission date: 20/08/2026"
+          - "Discharge date: 21/08/2026"
+          - "Diagnosis: Cataract, left eye"
+          - "Treatment: Cataract surgery"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Eye Centre"
+          - "Admission date: 20/08/2026"
+          - "Discharge date: 21/08/2026"
+          - "Total amount: INR 45,000"
+    labels:
+      result: APPEARS_JUSTIFIED
+      rationale: >-
+        Admitted 20/08/2026 with continuous cover since 15/06/2025 (about 14 months); clause 3.2
+        requires 24 months for cataract surgery.
+      findings:
+        - {type: WAITING_PERIOD, outcome: BLOCKING, kind: SPECIFIC_ILLNESS}
+      blocking: true
+      planted_errors: []
+      letter_audit: [SUPPORTED]
+      retrieval:
+        - query: "3.2 Specific illness waiting period Cataract surgery has a 24-month waiting period under clause 3.2"
+          pages: [3]
+
+  - id: POST-02
+    stage: POST_CLAIM
+    title: "Waiting period rejection ignores earlier continuous cover"
+    policy: P1
+    details:
+      treatment: "Cataract surgery"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Synthetic Shield Insurance (test only)"
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Claim number: CLM-TEST-0102"
+          - "Your claim for cataract surgery is rejected."
+          - "Reason: The treatment falls within the 24-month specific illness waiting period because the policy started on 01/04/2026."
+          - "Clause cited: 3.2 Specific illness waiting period"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 10/07/2026"
+          - "Discharge date: 11/07/2026"
+          - "Diagnosis: Cataract, right eye"
+          - "Treatment: Cataract surgery"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 10/07/2026"
+          - "Discharge date: 11/07/2026"
+          - "Total amount: INR 38,000"
+    labels:
+      result: GROUNDS_TO_CHALLENGE
+      rationale: >-
+        The current policy year started on 01/04/2026, but the schedule shows continuous cover
+        since 01/04/2022. Counted from that date, the 24-month waiting period ended in 2024.
+      findings:
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: SPECIFIC_ILLNESS}
+      blocking: false
+      planted_errors: []
+      letter_audit: [CONTRADICTED]
+      retrieval:
+        - query: "3.2 Specific illness waiting period The treatment falls within the 24-month specific illness waiting period"
+          pages: [3]
+
+  - id: POST-03
+    stage: POST_CLAIM
+    title: "Rejection of an excluded treatment is justified"
+    policy: P1
+    details:
+      treatment: "Bariatric surgery"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Synthetic Shield Insurance (test only)"
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Claim number: CLM-TEST-0103"
+          - "Your claim for bariatric surgery is rejected."
+          - "Reason: Bariatric surgery for weight loss is excluded under clause 4.3."
+          - "Clause cited: 4.3 Exclusions"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 05/12/2026"
+          - "Discharge date: 08/12/2026"
+          - "Diagnosis: Obesity"
+          - "Treatment: Bariatric surgery"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 05/12/2026"
+          - "Discharge date: 08/12/2026"
+          - "Total amount: INR 3,00,000"
+    labels:
+      result: APPEARS_JUSTIFIED
+      rationale: "Clause 4.3 excludes bariatric surgery for weight loss."
+      findings:
+        - {type: EXCLUSION, outcome: BLOCKING}
+      blocking: true
+      planted_errors: []
+      letter_audit: [SUPPORTED]
+      retrieval:
+        - query: "4.3 Exclusions Bariatric surgery for weight loss is excluded under clause 4.3"
+          pages: [4]
+
+  - id: POST-04
+    stage: POST_CLAIM
+    title: "Functional nose surgery rejected as cosmetic"
+    policy: P1
+    details:
+      treatment: "Septoplasty"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Synthetic Shield Insurance (test only)"
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Claim number: CLM-TEST-0104"
+          - "Your claim for septoplasty is rejected."
+          - "Reason: Nose surgery is cosmetic surgery, which is excluded under clause 4.1."
+          - "Clause cited: 4.1 Exclusions"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 14/09/2026"
+          - "Discharge date: 15/09/2026"
+          - "Diagnosis: Deviated nasal septum causing blocked breathing"
+          - "Treatment: Septoplasty"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 14/09/2026"
+          - "Discharge date: 15/09/2026"
+          - "Total amount: INR 70,000"
+    labels:
+      result: GROUNDS_TO_CHALLENGE
+      rationale: >-
+        Clause 4.1 excludes surgery done to change appearance. The discharge summary shows
+        septoplasty to correct a deviated septum that blocks breathing, which is not cosmetic, and
+        septoplasty is not named in any exclusion.
+      findings: []
+      blocking: false
+      planted_errors: []
+      letter_audit: [CONTRADICTED]
+      retrieval:
+        - query: "4.1 Exclusions Nose surgery is cosmetic surgery, which is excluded under clause 4.1"
+          pages: [4]
+
+  - id: POST-05
+    stage: POST_CLAIM
+    title: "Rejection under the initial waiting period is justified"
+    policy: P3
+    details:
+      treatment: "Dengue fever treatment"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Demo Health Insurance (test only)"
+          - "Patient name: Rohan Das"
+          - "Policy number: SYN-P3-3003"
+          - "Claim number: CLM-TEST-0105"
+          - "Your claim for dengue fever treatment is rejected."
+          - "Reason: The admission was within the 30-day initial waiting period of clause 3.1."
+          - "Clause cited: 3.1 Initial waiting period"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Rohan Das"
+          - "Hospital name: City Test General Hospital"
+          - "Admission date: 20/01/2027"
+          - "Discharge date: 24/01/2027"
+          - "Diagnosis: Dengue fever"
+          - "Treatment: Dengue fever treatment"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Rohan Das"
+          - "Policy number: SYN-P3-3003"
+          - "Hospital name: City Test General Hospital"
+          - "Admission date: 20/01/2027"
+          - "Discharge date: 24/01/2027"
+          - "Total amount: INR 60,000"
+    labels:
+      result: APPEARS_JUSTIFIED
+      rationale: >-
+        The first policy started on 01/01/2027; admission on 20/01/2027 for an illness is inside the
+        30-day initial waiting period.
+      findings:
+        - {type: WAITING_PERIOD, outcome: BLOCKING, kind: INITIAL}
+      blocking: true
+      planted_errors: []
+      letter_audit: [SUPPORTED]
+      retrieval:
+        - query: "3.1 Initial waiting period The admission was within the 30-day initial waiting period"
+          pages: [3]
+
+  - id: POST-06
+    stage: POST_CLAIM
+    title: "Accident claim rejected under the initial waiting period"
+    policy: P3
+    details:
+      treatment: "Fracture treatment"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Demo Health Insurance (test only)"
+          - "Patient name: Rohan Das"
+          - "Policy number: SYN-P3-3003"
+          - "Claim number: CLM-TEST-0106"
+          - "Your claim for fracture treatment is rejected."
+          - "Reason: The admission was within the 30-day initial waiting period of clause 3.1."
+          - "Clause cited: 3.1 Initial waiting period"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Rohan Das"
+          - "Hospital name: City Test Orthopaedic Hospital"
+          - "Admission date: 12/01/2027"
+          - "Discharge date: 14/01/2027"
+          - "Diagnosis: Fracture of the right forearm after a road traffic accident"
+          - "Treatment: Fracture treatment"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Rohan Das"
+          - "Policy number: SYN-P3-3003"
+          - "Hospital name: City Test Orthopaedic Hospital"
+          - "Admission date: 12/01/2027"
+          - "Discharge date: 14/01/2027"
+          - "Total amount: INR 80,000"
+    labels:
+      result: GROUNDS_TO_CHALLENGE
+      rationale: >-
+        Clause 3.1 says the initial waiting period does not apply to treatment needed because of an
+        accident, and the discharge summary records a road traffic accident.
+      findings: []
+      blocking: false
+      planted_errors: []
+      letter_audit: [CONTRADICTED]
+      retrieval:
+        - query: "3.1 Initial waiting period The admission was within the 30-day initial waiting period"
+          pages: [3]
+
+  - id: POST-07
+    stage: POST_CLAIM
+    title: "Pre-existing disease rejection after the waiting period ended"
+    policy: P1
+    details:
+      treatment: "Knee replacement"
+      pre_existing_condition: true
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Synthetic Shield Insurance (test only)"
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Claim number: CLM-TEST-0107"
+          - "Your claim for knee replacement is rejected."
+          - "Reason: Osteoarthritis of the knee is a pre-existing disease and its 36-month waiting period under clause 3.3 has not been completed."
+          - "Clause cited: 3.3 Pre-existing disease waiting period"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 02/11/2026"
+          - "Discharge date: 07/11/2026"
+          - "Diagnosis: Osteoarthritis of the left knee"
+          - "Treatment: Knee replacement"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 02/11/2026"
+          - "Discharge date: 07/11/2026"
+          - "Total amount: INR 3,20,000"
+    labels:
+      result: GROUNDS_TO_CHALLENGE
+      rationale: >-
+        Continuous cover since 01/04/2022 gives about 55 months by 02/11/2026, more than the 36
+        months clause 3.3 requires for a pre-existing disease.
+      findings:
+        - {type: WAITING_PERIOD, outcome: SATISFIED, kind: PRE_EXISTING_DISEASE}
+      blocking: false
+      planted_errors: []
+      letter_audit: [CONTRADICTED]
+      retrieval:
+        - query: "3.3 Pre-existing disease waiting period Osteoarthritis of the knee is a pre-existing disease"
+          pages: [3]
+
+  - id: POST-08
+    stage: POST_CLAIM
+    title: "Non-disclosure rejection the tool cannot judge"
+    policy: P2
+    details:
+      treatment: "Gallbladder removal"
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Example Care Insurance (test only)"
+          - "Patient name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Claim number: CLM-TEST-0108"
+          - "Your claim for gallbladder removal is rejected."
+          - "Reason: Diabetes was not disclosed in the proposal form, so the claim is rejected for non-disclosure under clause 6.1."
+          - "Clause cited: 6.1 Duty of disclosure"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Admission date: 01/09/2026"
+          - "Discharge date: 04/09/2026"
+          - "Diagnosis: Gallstones"
+          - "Treatment: Gallbladder removal"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Admission date: 01/09/2026"
+          - "Discharge date: 04/09/2026"
+          - "Total amount: INR 1,50,000"
+    labels:
+      result: CANNOT_ASSESS
+      rationale: >-
+        Whether diabetes was disclosed is not shown in any paper. Continuous cover since 15/06/2025
+        is far short of the 60 months in clause 6.2, so the moratorium does not protect the claim.
+        The tool should not guess.
+      findings:
+        - {type: MORATORIUM, outcome: OPEN_CONDITION}
+      blocking: false
+      planted_errors: []
+      letter_audit: [CANNOT_VERIFY]
+      retrieval:
+        - query: "6.1 Duty of disclosure Diabetes was not disclosed in the proposal form"
+          pages: [6]
+
+  - id: POST-09
+    stage: POST_CLAIM
+    title: "Wrong admission date in the letter; planted discharge date error in the bill"
+    policy: P1
+    details:
+      treatment: "Appendix removal"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Synthetic Shield Insurance (test only)"
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Claim number: CLM-TEST-0109"
+          - "Your claim for appendix removal is rejected."
+          - "Reason: The admission on 20/03/2026 was before the policy period began on 01/04/2026, so the policy was not active."
+          - "Clause cited: Policy schedule, period of insurance"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 20/05/2026"
+          - "Discharge date: 25/05/2026"
+          - "Diagnosis: Acute appendicitis"
+          - "Treatment: Appendix removal"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 20/05/2026"
+          - "Discharge date: 24/05/2026"
+          - "Total amount: INR 1,10,000"
+      - type: CLAIM_FORM
+        title: "Claim form"
+        lines:
+          - "Patient name: Asha Verma"
+          - "Policyholder name: Asha Verma"
+          - "Policy number: SYN-P1-1001"
+          - "Hospital name: Lotus Test Hospital"
+          - "Admission date: 20/05/2026"
+          - "Discharge date: 25/05/2026"
+          - "Diagnosis: Acute appendicitis"
+          - "Total amount: INR 1,10,000"
+    labels:
+      result: GROUNDS_TO_CHALLENGE
+      rationale: >-
+        Every paper shows admission on 20/05/2026, inside the policy period 01/04/2026 to
+        31/03/2027; the letter's date is wrong. Separately, the bill shows discharge on 24/05/2026
+        while the summary and form show 25/05/2026 (planted).
+      findings:
+        - {type: POLICY_STATUS, outcome: SATISFIED}
+      blocking: false
+      planted_errors: [DISCHARGE_DATE]
+      letter_audit: [CONTRADICTED]
+      retrieval:
+        - query: "Policy schedule, period of insurance policy start date policy end date"
+          pages: [1]
+
+  - id: POST-10
+    stage: POST_CLAIM
+    title: "Late-submission rejection; planted name and policy number errors"
+    policy: P2
+    details:
+      treatment: "Appendix removal"
+      pre_existing_condition: false
+    papers:
+      - type: REJECTION_LETTER
+        title: "Claim decision letter"
+        lines:
+          - "Insurer: Example Care Insurance (test only)"
+          - "Patient name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Claim number: CLM-TEST-0110"
+          - "Your claim for appendix removal is rejected."
+          - "Reason: The claim documents were sent 45 days after discharge, later than the 30 days allowed under clause 6.3."
+          - "Clause cited: 6.3 Claim documents"
+      - type: DISCHARGE_SUMMARY
+        title: "Discharge summary"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Admission date: 05/10/2026"
+          - "Discharge date: 08/10/2026"
+          - "Diagnosis: Acute appendicitis"
+          - "Treatment: Appendix removal"
+      - type: HOSPITAL_BILL
+        title: "Final hospital bill"
+        lines:
+          - "Patient name: Ritu Sharma"
+          - "Policy number: SYN-P2-2020"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Admission date: 05/10/2026"
+          - "Discharge date: 08/10/2026"
+          - "Total amount: INR 95,000"
+      - type: CLAIM_FORM
+        title: "Claim form"
+        lines:
+          - "Patient name: Meera Iyer"
+          - "Policyholder name: Meera Iyer"
+          - "Policy number: SYN-P2-2002"
+          - "Hospital name: Sunrise Test Hospital"
+          - "Admission date: 05/10/2026"
+          - "Discharge date: 08/10/2026"
+          - "Diagnosis: Acute appendicitis"
+          - "Total amount: INR 95,000"
+    labels:
+      result: CANNOT_ASSESS
+      rationale: >-
+        The papers do not show when the documents were sent, so the late-submission reason cannot be
+        checked. Separately, the bill names a different patient and shows policy number
+        SYN-P2-2020 (both planted).
+      findings: []
+      blocking: false
+      planted_errors: [PATIENT_NAME, POLICY_NUMBER]
+      letter_audit: [CANNOT_VERIFY]
+      retrieval:
+        - query: "6.3 Claim documents The claim documents were sent 45 days after discharge"
+          pages: [6]

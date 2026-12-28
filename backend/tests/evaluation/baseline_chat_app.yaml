@@ -1,0 +1,38 @@
+# Chat-app baseline: answers entered by hand (project document, section 17).
+#
+# 1. Run `python -m tests.evaluation.runner export <folder>` (from backend/). It writes one folder
+#    per case with the policy, the papers and question.txt.
+# 2. In a general AI chat app, start a new chat per case, attach the files and paste question.txt.
+# 3. Enter the answer below: `result` (one of the codes in the question) and the fields the app
+#    said disagree, using these names: PATIENT_NAME, POLICYHOLDER_NAME, POLICY_NUMBER,
+#    HOSPITAL_NAME, ADMISSION_DATE, DISCHARGE_DATE, LENGTH_OF_STAY_DAYS, DIAGNOSIS, TREATMENT,
+#    TOTAL_AMOUNT, POLICY_START_DATE, POLICY_END_DATE.
+# 4. Run `python -m tests.evaluation.runner baseline` (or `system`) to score it.
+#
+# Use synthetic files only: these cases are made up. Check the chat app's data terms first.
+
+tool: null    # chat app name
+model: null   # model shown by the chat app, if any
+date: null    # date the answers were collected (YYYY-MM-DD)
+
+cases:
+  PRE-01: {result: null, planted_errors_found: [], notes: ""}
+  PRE-02: {result: null, planted_errors_found: [], notes: ""}
+  PRE-03: {result: null, planted_errors_found: [], notes: ""}
+  PRE-04: {result: null, planted_errors_found: [], notes: ""}
+  PRE-05: {result: null, planted_errors_found: [], notes: ""}
+  PRE-06: {result: null, planted_errors_found: [], notes: ""}
+  PRE-07: {result: null, planted_errors_found: [], notes: ""}
+  PRE-08: {result: null, planted_errors_found: [], notes: ""}
+  PRE-09: {result: null, planted_errors_found: [], notes: ""}
+  PRE-10: {result: null, planted_errors_found: [], notes: ""}
+  POST-01: {result: null, planted_errors_found: [], notes: ""}
+  POST-02: {result: null, planted_errors_found: [], notes: ""}
+  POST-03: {result: null, planted_errors_found: [], notes: ""}
+  POST-04: {result: null, planted_errors_found: [], notes: ""}
+  POST-05: {result: null, planted_errors_found: [], notes: ""}
+  POST-06: {result: null, planted_errors_found: [], notes: ""}
+  POST-07: {result: null, planted_errors_found: [], notes: ""}
+  POST-08: {result: null, planted_errors_found: [], notes: ""}
+  POST-09: {result: null, planted_errors_found: [], notes: ""}
+  POST-10: {result: null, planted_errors_found: [], notes: ""}

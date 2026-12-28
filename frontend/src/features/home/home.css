@@ -1,0 +1,122 @@
+/* Home screen. Every colour, size and space comes from app/theme.css. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-7) calc(var(--space-7) + var(--space-6));
+  background: var(--color-ink);
+  border-radius: var(--radius-xl);
+  color: var(--color-on-ink);
+  overflow: hidden;
+}
+
+.hero h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-hero);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--color-on-ink-muted);
+  font-size: var(--font-size-lg);
+}
+
+/* The cards overlap the hero, so the two choices are the first thing to reach for. */
+.home-flows {
+  margin: calc(-1 * (var(--space-6) + var(--space-5))) var(--space-5) 0;
+}
+
+.flow-card {
+  align-items: flex-start;
+  padding: var(--space-6);
+}
+
+.flow-card p {
+  color: var(--color-text-muted);
+}
+
+.flow-card__action {
+  margin-top: auto;
+}
+
+.policy-art {
+  position: relative;
+  width: 200px;
+  height: 210px;
+  margin-right: var(--space-5);
+}
+
+.policy-art__page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  transform: rotate(4deg);
+}
+
+.policy-art__page--back {
+  background: var(--color-on-ink-muted);
+  opacity: 0.35;
+  transform: rotate(-5deg);
+}
+
+.policy-art__line {
+  width: 100%;
+  height: 8px;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.policy-art__line--short {
+  width: 65%;
+}
+
+.policy-art__line--title {
+  width: 50%;
+  height: 12px;
+  background: var(--color-primary);
+}
+
+.policy-art__line--marked {
+  height: 14px;
+  background: var(--color-marker);
+  border-radius: var(--radius-sm);
+}
+
+.policy-art__stamp {
+  position: absolute;
+  right: calc(-1 * var(--space-4));
+  bottom: var(--space-5);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--color-primary);
+  border: 4px solid var(--color-surface);
+  border-radius: 50%;
+  color: var(--color-primary-contrast);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-6) var(--space-5) calc(var(--space-7) + var(--space-5));
+  }
+
+  .policy-art {
+    display: none;
+  }
+
+  .home-flows {
+    margin-inline: var(--space-3);
+  }
+}

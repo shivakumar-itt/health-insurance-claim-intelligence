@@ -1,0 +1,37 @@
+# Regulatory rules about limits and deductions. Schema and verification process: README.md.
+#
+# Policy-specific limits (sum insured, room rent limit, sub-limits, co-payment) are NOT here:
+# they come from the uploaded policy, with page references. This file holds only rules that
+# come from regulation.
+#
+# NOT VERIFIED. Must be checked against the official IRDAI text before being marked verified.
+
+version: "2026.12.11-1"
+
+rules:
+  - id: PROPORTIONATE_DEDUCTION_EXEMPT_CATEGORIES
+    name: Charges exempt from proportionate deduction when room rent exceeds the limit
+    group: EXCLUSIONS_LIMITS
+    value:
+      - Pharmacy and consumables
+      - Implants and medical devices
+      - Diagnostics
+    unit: CATEGORY_LIST
+    source:
+      document: IRDAI Master Circular on Health Insurance Business, 29 May 2024
+      clause: "TODO(verify): clause number on proportionate deductions"
+      url: null
+    effective_date: 2024-05-29
+    verified: false
+    verification: null
+    applicability:
+      stages: [PRE_CLAIM, POST_CLAIM]
+      policy_periods_starting_on_or_after: 2024-05-29
+      conditions: >-
+        Relevant only when the room rent charged is above the policy's room rent limit and the
+        policy applies proportionate deduction to associated medical expenses. TODO(verify):
+        the full list of exempt categories and any further conditions (for example, hospitals
+        without differential billing, or ICU charges).
+    notes: >-
+      TODO(verify): confirm the list of exempt categories and the clause against the
+      official IRDAI text.

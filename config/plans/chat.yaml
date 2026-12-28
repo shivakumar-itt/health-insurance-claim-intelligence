@@ -1,0 +1,156 @@
+# How the chatbot recognises plans and chooses what to read. Checked at start-up.
+# Changing this file does not make plans be read again. Restart the backend after a change.
+
+version: "2026.12.28-5"
+
+# Most plans whose documents are searched for one question.
+plans_per_question: 3
+
+# Passages from the plans' documents given to the AI for one question, shared by the plans it names.
+# More passages find more, but make the request larger: some free AI services refuse large ones.
+passages_per_question: 3
+
+# How closely a typed name must match, 0 to 100. Lower accepts more spelling mistakes.
+name_match_threshold: 88
+# Names with fewer letters than this must be typed exactly ("SBI", "HDFC").
+exact_below_letters: 6
+# Everyday words that look like a misspelled name: "in general" is not about Generali.
+everyday_words: [general]
+
+# Names people use for each plan. Two plans may share a name: the insurer then decides, and if no
+# insurer is named, both are used.
+plan_names:
+  care-supreme: [Care Supreme]
+  hdfc-ergo-optima-secure: [Optima Secure, my Optima Secure, HDFC Optima]
+  new-india-floater-mediclaim: [New India Floater Mediclaim, New India Floater, Floater Mediclaim]
+  new-india-arogya-sanjeevani: [Arogya Sanjeevani]
+  sbi-general-arogya-sanjeevani: [Arogya Sanjeevani]
+  niva-bupa-reassure: [ReAssure]
+  niva-bupa-reassure-2: [ReAssure 2.0, ReAssure 2]
+  star-health-assure: [Star Health Assure, Health Assure, Star Assure]
+  star-women-care: [Star Women Care, Women Care]
+  bajaj-my-health-care-plan-5: [My Health Care Plan 5, My Health Care Plan]
+  tata-aig-medicare-select: [MediCare Select, Tata MediCare]
+  national-mediclaim: [National Mediclaim Policy, National Mediclaim]
+  chola-flexi-health: [Flexi Health, Chola Flexi]
+  digit-health: [Digit Health Insurance, Digit Health]
+  universal-sompo-complete-healthcare: [Complete Healthcare]
+  royal-sundaram-lifeline: [Lifeline, Royal Lifeline]
+  generali-central-health-absolute: [Health Absolute]
+  acko-health-2: [Acko Health II, Acko Health 2, Acko Health]
+  galaxy-promise: [Galaxy Promise]
+  aditya-birla-activ-one-nxt: [Activ One NXT, Activ One, Active One]
+
+# Names people use for each insurer (as written in sources.yaml). Leave out everyday words such as
+# "care" and "star".
+insurer_names:
+  Care Health Insurance: [Care Health]
+  HDFC ERGO: [HDFC ERGO, HDFC]
+  New India Assurance: [New India Assurance, New India]
+  SBI General: [SBI General, SBI]
+  Niva Bupa: [Niva Bupa, Niva]
+  Star Health: [Star Health]
+  Bajaj General: [Bajaj General, Bajaj Allianz, Bajaj]
+  Tata AIG: [Tata AIG, Tata]
+  National Insurance: [National Insurance]
+  Chola MS: [Chola MS, Chola, Cholamandalam]
+  Digit: [Go Digit, Digit Insurance]
+  Universal Sompo: [Universal Sompo, Sompo]
+  Royal Sundaram: [Royal Sundaram]
+  Generali Central: [Generali Central, Generali]
+  Acko: [Acko]
+  Galaxy Health: [Galaxy Health]
+  Aditya Birla Health: [Aditya Birla Health, Aditya Birla]
+
+# On a claim's page, the plans on the website are used only if the question names a plan or an
+# insurer, continues a question about one, or has one of these words.
+claim_page_words: [plans, another plan, other plan, different plan, new plan, insurers, another insurer]
+
+# While one plan is open or discussed, these show that the user asks about the other plans too. The
+# AI then gets the detail asked for (else the one asked for before, else those on the plan cards) of
+# every plan. It counts if a word of "other" is followed by a word of "plans", with nothing or only
+# words of "between" in between ("any other good health insurance"), if a word of "other" ends the
+# question ("show me another"), or if a phrase of "alone" is in it.
+other_plans:
+  other: [other, another, any, which, alternative, similar, koi aur, dusra, dusri, doosra, doosri, kaunsa, kaunsi, konsa]
+  between: [health, medical, good, new, similar, such, available, kind, type, of, company, family, indian]
+  plans: [plan, plans, policy, policies, insurance, insurances, insurer, insurers, company, companies, mediclaim]
+  alone: [others, alternatives, other one, other ones, another one, elsewhere, which one, which ones, which of them, which of these, which of those, among them]
+
+# Everyday words for a detail. A question that names no plan gets only these details, of every plan.
+# Small spelling mistakes are allowed, as for names.
+detail_words:
+  COVER_AMOUNTS: [cover amount, sum insured, how much cover, lakh, crore]
+  FAMILY_TYPE: [family, floater, individual, parents, spouse, wife, husband, children]
+  ROOM_RENT: [room, room rent, icu]
+  PRE_POST_HOSPITAL: [before hospital, after hospital, pre hospitalisation, post hospitalisation, discharge]
+  COVER_REFILL: [refill, restore, restoration, recharge, reload]
+  NO_CLAIM_BONUS: [bonus, no claim]
+  MATERNITY: [maternity, pregnancy, pregnant, delivery, childbirth, baby]
+  INITIAL_WAIT: [waiting, wait, first month]
+  SPECIFIC_ILLNESS_WAIT: [waiting, wait, cataract, hernia, knee, listed illness]
+  PRE_EXISTING_WAIT: [waiting, wait, existing, pre existing, diabetes, blood pressure]
+  EXCLUSIONS: [exclusion, exclusions, excluded, not covered, cosmetic]
+  CO_PAYMENT: [co payment, copayment, copay, co pay, my share]
+  SUB_LIMITS: [sub limit, sublimit, limit, limits, cataract]
+  ADULT_ENTRY_AGE: [age, old, join, eligible, senior]
+  CHILD_ENTRY_AGE: [child, children, newborn, son, daughter]
+  RENEWAL: [renew, renewal, lifelong]
+  FREE_LOOK: [free look, cancel, change my mind, refund]
+
+# A question with one of these words gets prices for the cover it states (else the example cover of
+# the cards), and for a plan it names every cover amount in the plan's first price table.
+price_words: [price, prices, premium, premiums, cost, costs, rate, rates, cheap, cheaper, cheapest, affordable, expensive, budget, rupees, how much, lowest, pay every year, pay a year]
+
+# A question that names one plan and has one of these words also gets the plan open on the page, or
+# the one discussed before: "compare it with ...". Without them, only the named plan is used.
+compare_words: [compare, compared, comparison, versus, vs, than, both, difference, differ, differs, different, tulna]
+
+# Things people ask about that are not details of the plan cards. For a question about plans in
+# general, "search" is looked up in every plan's documents, and the AI gets the words around the
+# first of "words" that is found. Small spelling mistakes in the question are allowed.
+search_topics:
+  - {search: road ambulance expenses covered, words: [ambulance]}
+  - {search: AYUSH ayurveda homeopathy treatment covered, words: [ayush, ayurveda, ayurvedic, homeopathy, unani, siddha]}
+  - {search: dental treatment covered, words: [dental, tooth, teeth, dentist]}
+  - {search: outpatient OPD consultation covered, words: [opd, outpatient, out patient, doctor consultation]}
+  - {search: day care treatment covered, words: [day care, daycare]}
+  - {search: domiciliary hospitalisation home treatment, words: [domiciliary, home care, home treatment, treatment at home]}
+  - {search: organ donor expenses covered, words: [organ donor, organ transplant, donor]}
+  - {search: preventive health check up, words: [health check up, health checkup, check up, checkup]}
+  - {search: cashless treatment at network hospitals, words: [cashless, network hospital, network hospitals, network provider]}
+  - {search: modern treatment robotic surgery stem cell, words: [robotic, modern treatment, modern treatments, stem cell]}
+  - {search: consumables non medical expenses, words: [consumables, non medical items, non medical expenses]}
+  - {search: treatment outside India worldwide cover, words: [abroad, outside india, worldwide, overseas]}
+  - {search: mental illness treatment covered, words: [mental illness, mental health, psychiatric, depression]}
+  - {search: spectacles contact lenses eye care, words: [spectacles, glasses, contact lens, contact lenses]}
+
+# Given to the AI for someone who may be in danger. A reply to them must have one of the numbers.
+# "source" is the official page the number was checked on (2026-12-28). Check them again before the
+# website is used by real customers.
+urgent_help:
+  - need: Any emergency, also an illness or injury (ambulance, police, fire), all over India
+    number: "112"
+    source: https://www.mha.gov.in/en/commoncontent/emergency-response-support-system-erss
+  - need: Only for thoughts of suicide, self-harm or great distress - Tele-MANAS, free mental health helpline of the government, day and night
+    number: "14416"
+    source: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2321522
+
+# Sentences with one of these words are cut from a reply to someone in danger: only getting help
+# counts then, and nothing may be promised.
+urgent_leave_out: [cover, covers, covered, coverage, plan, plans, policy, insurer, insurers, insurance, claim, claims, cashless]
+
+# Answers about plans with one of these words are not shown: the chatbot does not judge or promise.
+never_say: [best, better plan, guaranteed, guarantee, i recommend, you should buy, you should choose]
+
+# Harmless phrases that have one of the words above. They are allowed: "it is best to confirm this
+# with the insurer" judges no plan.
+never_say_except: [best to confirm, best to check, best to ask, best to contact, best to verify, best to read, best to speak, best to talk, best to call, best to tell, not guaranteed, no guarantee, not a guarantee, not guarantee, cannot guarantee]
+
+# A general explanation may not say anything about a plan or insurer. After one of these words a
+# name is allowed, as it only says whom to ask: "please confirm it with Star Health".
+ask_words: [confirm, check with, ask, verify, contact, speak to, talk to]
+
+# Words a reply without a source may not have either (a greeting, a refusal): the chatbot never says
+# what an insurer will decide. A reply with one of them goes back to the AI once.
+never_promise: [will be approved, will be accepted, will be paid, will be rejected, will approve, will accept, will pay, will reject]

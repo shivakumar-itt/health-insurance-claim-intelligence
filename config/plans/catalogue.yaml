@@ -1,0 +1,70 @@
+# What is read about each plan, and how plans are shown and filtered.
+# Checked at start-up. Changing "version" makes the next refresh read every plan again.
+
+version: "2026.12.27-5"
+
+# A plan not checked for this many days is marked "may be out of date".
+stale_after_days: 90
+
+# Template text left in a document where a value should be, e.g. "INR <>". Such values are refused.
+blank_value_patterns: ['<\s*>', '<[^>]*>', '_{3,}', '\.{4,}']
+
+# Some PDF files lose the letters fi, fl and ff ("oater" for "floater"). These words are mended.
+words_with_lost_letters: [floater, fixed, first, final, filled, fifteen, file, files, five, fissile, financial, financially, fulfil, office, officer, offices, offer, offered, counteroffer, specified, specific, specifically, specify, notified, notification, defined, certified, certificate, significant, effective, effectiveness, artificial, modified, modification, suffer, suffering, affected, identified, identification, benefit, benefits, verified, verification, sufficient, insufficient, beneficiary, classified, qualified, difference, different]
+
+card:
+  # Example price: this age, and this cover (or the nearest cover the plan offers).
+  example_age: 30
+  example_cover: 1000000
+  waiting: PRE_EXISTING_WAIT
+  highlights: [COVER_REFILL, NO_CLAIM_BONUS, ROOM_RENT]
+
+filters:
+  cover_at_least: [500000, 1000000, 2500000, 5000000, 10000000]
+  cover_detail: COVER_AMOUNTS
+  family_detail: FAMILY_TYPE
+  # An option matches when any of its words is in the plan's FAMILY_TYPE detail.
+  families:
+    - {code: INDIVIDUAL, label: One person, words: [individual]}
+    - {code: FAMILY, label: Family on one policy, words: [floater, family]}
+
+# One AI request per group and document. "search_words" choose the pages sent.
+# "refuse_if_quoted": a value is left out if the insurer's sentence has one of these words.
+# "page_words": the page that has these words most is always sent (small letters only).
+# "say_first_if_quoted": our words, put before the value if the insurer's sentence has these words.
+#   Not put there if the sentence also has a word of "say_first_unless_quoted".
+#   Insurers number their exclusions "Excl 01", "Excl 02"; 01 to 03 are waiting periods, 18 is maternity.
+groups:
+  - code: COVER
+    title: What is covered
+    search_words: [sum insured, individual, floater, room rent, hospitalisation, hospitalization, day care, restore, bonus, maternity, ayush]
+    details:
+      - {code: COVER_AMOUNTS, label: Cover amounts, describe: "the sum insured amounts a customer can choose, as listed"}
+      - {code: FAMILY_TYPE, label: Who one policy can cover, describe: "whether it is sold for an individual, as a family floater, or both, and which relatives"}
+      - {code: ROOM_RENT, label: Hospital room, describe: "the room type or room rent limit that is covered", page_words: [room rent, room category, any room]}
+      - {code: PRE_POST_HOSPITAL, label: Before and after hospital, describe: "the days covered before and after a hospital stay"}
+      - {code: COVER_REFILL, label: Refill of cover, describe: "restoring, reloading or refilling the sum insured after it is used"}
+      - {code: NO_CLAIM_BONUS, label: Bonus, describe: "the increase in sum insured, or bonus, at renewal"}
+      - {code: MATERNITY, label: Maternity, describe: "whether maternity or childbirth expenses are covered", page_words: [childbirth, child birth, excl18, excl 18, delivery expenses], say_first_if_quoted: {excl 18: "Not covered: "}, say_first_unless_quoted: [waiting period, except to the extent]}
+  - code: WAITING
+    title: Waiting periods
+    search_words: [waiting period, pre-existing, pre existing, initial, specific, 30 days, months]
+    details:
+      - {code: INITIAL_WAIT, label: First waiting period, describe: "the initial waiting period for any illness"}
+      - {code: SPECIFIC_ILLNESS_WAIT, label: Listed illnesses, describe: "the waiting period for specified diseases or procedures"}
+      - {code: PRE_EXISTING_WAIT, label: Existing illnesses, describe: "the waiting period for pre-existing diseases"}
+  - code: NOT_COVERED
+    title: What is not covered and what you pay
+    search_words: [exclusion, not covered, not payable, co-payment, copayment, co-pay, co pay, deductible, sub-limit, sub limit]
+    details:
+      - {code: EXCLUSIONS, label: Main exclusions, describe: "treatments or expenses that are never covered, however long the policy is held; not those excluded only until a waiting period ends", most: 6, refuse_if_quoted: [until the expiry, waiting period, months of continuous coverage, excl 01, excl 02, excl 03], page_words: [excl0, excl 0, excl1, excl 1]}
+      - {code: CO_PAYMENT, label: Your share of each claim, describe: "the co-payment percentage, and the claims, ages or hospitals it applies to", say_first_if_quoted: {optional co payment: "Optional: ", voluntary co payment: "Optional: "}}
+      - {code: SUB_LIMITS, label: Limits on some treatments, describe: "a maximum paid for a named treatment, such as cataract", most: 3, page_words: [sub-limit, sub limit, sublimit, cataract]}
+  - code: JOINING
+    title: Who can join
+    search_words: [entry age, age at entry, eligibility, adult, dependent child, renewal, free look, policy period, policy term]
+    details:
+      - {code: ADULT_ENTRY_AGE, label: Age to join (adults), describe: "the minimum and maximum entry age of adults", page_words: [entry age, age at entry, years of age]}
+      - {code: CHILD_ENTRY_AGE, label: Age to join (children), describe: "the minimum and maximum entry age of dependent children"}
+      - {code: RENEWAL, label: Renewal, describe: "until what age or for how long the policy can be renewed, and when renewal can be refused"}
+      - {code: FREE_LOOK, label: Time to change your mind, describe: "the free look period to cancel a new policy"}

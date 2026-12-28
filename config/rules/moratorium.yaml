@@ -1,0 +1,31 @@
+# Moratorium period. Schema and verification process: README.md here.
+#
+# NOT VERIFIED. The 60-month value is stated in the project document (section 8.9 and the
+# glossary). It must be checked against the official IRDAI text before being marked verified.
+
+version: "2026.12.11-1"
+
+rules:
+  - id: MORATORIUM_PERIOD
+    name: Moratorium period of continuous coverage
+    group: MORATORIUM
+    value: 60
+    unit: MONTHS
+    source:
+      document: IRDAI Master Circular on Health Insurance Business, 29 May 2024
+      clause: "TODO(verify): clause number for the moratorium period"
+      url: null
+    effective_date: 2024-05-29
+    verified: false
+    verification: null
+    applicability:
+      stages: [PRE_CLAIM, POST_CLAIM]
+      policy_periods_starting_on_or_after: 2024-05-29
+      conditions: >-
+        After this many months of continuous coverage (including ported cover), a claim
+        cannot be contested for non-disclosure or misrepresentation, except for established
+        fraud. Used only when non-disclosure is in question. TODO(verify): how continuous
+        cover before the effective date is counted.
+    notes: >-
+      TODO(verify): confirm the 60-month value, the clause, the fraud exception wording and
+      the effective date against the official IRDAI text.

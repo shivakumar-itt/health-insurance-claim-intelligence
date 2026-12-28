@@ -1,0 +1,220 @@
+/* Insurance plans. Every colour, size and space comes from app/theme.css. */
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.plan-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--filter-min-width), 100%), 1fr));
+  align-items: end;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.plan-filters__priced {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-weight: 600;
+}
+
+.plan-no-match {
+  align-items: flex-start;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--plan-card-min-width), 100%), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-card {
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.plan-card:hover {
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-2px);
+}
+
+.plan-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.plan-card__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-ink);
+  border-radius: var(--radius-md);
+  color: var(--color-marker);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.plan-card__insurer {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.plan-price {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-marker-soft);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.plan-price .muted {
+  color: inherit;
+}
+
+.plan-price p {
+  margin: 0;
+}
+
+.plan-price__amount strong {
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.015em;
+}
+
+.plan-price--none {
+  background: var(--color-neutral-bg);
+}
+
+.plan-price--none strong {
+  font-size: var(--font-size-md);
+}
+
+.plan-card__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.plan-card__facts dt,
+.plan-details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The insurer's own words can be long: the card shows three lines, the plan page all of it. */
+.plan-card__facts dd {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.plan-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  font-size: var(--font-size-xs);
+}
+
+.plan-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-ink);
+  border-radius: var(--radius-xl);
+  color: var(--color-on-ink);
+}
+
+.plan-hero h1,
+.plan-hero p {
+  margin: 0 0 var(--space-2);
+}
+
+.plan-hero__insurer,
+.plan-hero__meta {
+  color: var(--color-on-ink-muted);
+}
+
+.plan-hero__meta {
+  font-size: var(--font-size-sm);
+}
+
+.plan-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.plan-details ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.plan-details .plan-source {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.plan-quote {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.plan-prices {
+  max-height: var(--price-table-height);
+  overflow: auto;
+}
+
+.plan-prices thead th {
+  position: sticky;
+  top: 0;
+}
+
+.plan-prices td,
+.plan-prices th {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .plan-details > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-card {
+    transition: none;
+  }
+}

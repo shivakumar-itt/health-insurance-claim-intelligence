@@ -1,0 +1,417 @@
+/* Shared component styles. Every colour, size and space comes from app/theme.css. */
+
+/* Icons */
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+}
+
+.icon-tile .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-tile--small {
+  width: 36px;
+  height: 36px;
+}
+
+.icon-tile--small .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Button */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button--primary {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.button--secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-primary);
+}
+
+.button--secondary:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.button--danger {
+  background: transparent;
+  color: var(--color-danger);
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+
+/* Badge and status pill */
+.badge,
+.status-pill {
+  display: inline-block;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--neutral {
+  padding-inline: 0;
+  color: var(--color-text-muted);
+}
+
+.status-pill--neutral {
+  background: var(--color-neutral-bg);
+  color: var(--color-text);
+}
+
+.badge--success,
+.status-pill--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.badge--warning,
+.status-pill--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.badge--danger,
+.status-pill--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.badge--info,
+.status-pill--info {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+/* Urgent-treatment banner (fixed to the top of the viewport) */
+.urgent-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-marker);
+  color: var(--color-ink);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Loading, empty and error states */
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.loading-state__spinner {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* The long wait for an analysis gets its own panel. */
+.form > .loading-state {
+  padding: var(--space-5);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-state__spinner {
+    animation: none;
+  }
+}
+
+.empty-state {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.error-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-danger-bg);
+  border-radius: var(--radius-md);
+}
+
+.error-message__title {
+  color: var(--color-danger);
+}
+
+.error-message__text,
+.error-message__reference {
+  margin: 0;
+}
+
+.error-message__list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.error-message__reference {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* File dropzone: the label is the visible button; the native input stays focusable. */
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--color-bg);
+  border: 2px dashed var(--color-control-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.dropzone--active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.dropzone__label {
+  padding: var(--space-2) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dropzone__label:hover {
+  background: var(--color-primary-soft);
+}
+
+.dropzone__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dropzone:has(.dropzone__input:focus-visible) .dropzone__label {
+  box-shadow: var(--focus-ring);
+}
+
+.dropzone:has(.dropzone__input:disabled) {
+  opacity: 0.6;
+}
+
+.dropzone__hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.file-row__name {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Finding card */
+.finding-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.finding-card:first-child {
+  padding-top: 0;
+}
+
+.finding-card:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.finding-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.finding-card__header .status-pill {
+  margin-left: auto;
+}
+
+.finding-card__reason,
+.finding-card__explanation,
+.finding-card__line {
+  margin: 0;
+  max-width: 75ch;
+}
+
+.finding-card__reason {
+  font-weight: 600;
+}
+
+.finding-card__explanation {
+  color: var(--color-text-muted);
+}
+
+.finding-card__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.finding-card__more {
+  font-size: var(--font-size-sm);
+}
+
+.finding-card__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-min-width), 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+  padding: var(--space-4);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+}
+
+.finding-card__detail dt {
+  color: var(--color-text-muted);
+}
+
+.finding-card__detail dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+summary {
+  width: fit-content;
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-list li {
+  padding: 1px var(--space-2);
+  background: var(--color-neutral-bg);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+}
+
+.chat__sources .source-list {
+  margin-top: var(--space-2);
+}
+
+.inline-list {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inline-list li {
+  display: inline;
+}
+
+.inline-list li + li::before {
+  content: ' · ';
+}
